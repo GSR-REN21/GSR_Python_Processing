@@ -1,0 +1,458 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Thu Feb 10 21:45:31 2022
+
+@author: Nicolas Achury
+"""
+
+# ////////////////////////////////
+# -------Required Libraries------
+# ////////////////////////////////
+
+from RawSeries import RawSeries
+from DataManager import DataManager
+from HeatBio import HeatBio
+from ElectricityUseAdjustment import ElectricityUseAdjustment
+from AdjustedSeries import AdjustedSeries
+from SectoralDisconnect import SectoralDisconnect
+from BioenergyTFEC import BioenergyTFEC
+from Economy import Economy
+from country import Country
+from Power import Power
+from Heat import Heat
+from Transport import Transport
+from Buildings import Buildings
+from EndSector import EndUse
+from Industry import Industry
+from CreateRenewableElectrictyHeat import CreateRenewableElectrictyHeat
+import pandas as pd
+
+
+# from PlotRenewTFECFinalEnergyUse import PlotRenewTFECFinalEnergyUse
+# from PlotBioenergy import PlotBioenergy
+
+
+# ////////////////////////////////
+# -------------Main---------------
+# ////////////////////////////////
+
+if __name__ == "__main__":
+
+    start_year = 2009
+    stop_year = 2020
+    country_code = "wld"
+    
+    # G20 = ["ARG", "AUS", "BRA", "CAN", "CHN", "FRA", "DEU", "IND", "IDN", "ITA", "JPN", "KOR", "MEX",
+    #         "RUS", "SAU", "ZAF", "TUR", "USA", "GBR", "EUN"]
+
+    # EUN = ["AUT", "BEL", "CYP", "BGR", "HRV", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC",
+    #         "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"]
+
+    # full_list = pd.read_csv("IEA_2021_WEB_csv/GSR2022_ISO3 codes.csv")["ISO3"].tolist()
+    
+    full_list = [country_code]
+
+    nonOECD_name = "nonOECD"
+    
+    # Import classes
+    d = DataManager()
+    r_s = RawSeries()
+    h_b = HeatBio()
+    e_a = ElectricityUseAdjustment()
+    a_s = AdjustedSeries()
+    s_d = SectoralDisconnect()
+    b_t = BioenergyTFEC()
+    e = Economy()
+    c = Country()
+    p = Power()
+    h = Heat()
+    t = Transport()
+    b = Buildings()
+    e_u = EndUse()
+    e_h = CreateRenewableElectrictyHeat()
+    i = Industry()
+    # plot_sectoral = PlotRenewTFECFinalEnergyUse()
+    # plot_bioenergy = PlotBioenergy()
+    
+    
+    for code in full_list:
+        
+        country_code = code
+        # country_code = "pry"
+        # Is OECD?
+        is_OECD = c.is_oecd(country_code)
+    
+        # Create dataframes to concatenate info for Economy
+        df_econo_para_def = pd.DataFrame()
+        df_tfec_def = pd.DataFrame()
+        df_tfec_modern_renew_def = pd.DataFrame()
+        df_shares_def = pd.DataFrame()
+        df_share_tfec_modern_renew = pd.DataFrame()
+        df_sector_disconnected_def = pd.DataFrame()
+        df_electricity_s_d_def = pd.DataFrame()
+        df_transport_s_d_def = pd.DataFrame()
+        df_heat_s_d_def = pd.DataFrame()
+        df_tfec_end_use_def = pd.DataFrame()
+        df_share_end_use_def = pd.DataFrame()
+        df_share_renew_end_use_def = pd.DataFrame()
+        
+        # Create dataframes to concatenate info for Power
+        df_elec_produc_def = pd.DataFrame()
+        df_elec_produc_shares_def = pd.DataFrame()
+        df_elec_consump_def = pd.DataFrame()
+        df_elec_consump_shares_def = pd.DataFrame()
+    
+        # Create dataframes to concatenate info for Heat
+        df_heat_consump_def = pd.DataFrame()
+        df_heat_consump_shares_def = pd.DataFrame()
+        
+        # Create dataframes to concatenate info for Transport
+        df_transp_consump_def = pd.DataFrame()
+        df_transp_consump_shares_def = pd.DataFrame()
+        
+        # Create dataframes to concatenate info for Buildings
+        df_build_consump_def = pd.DataFrame()
+        df_build_shares_def = pd.DataFrame()
+        df_build_heat_def = pd.DataFrame()
+        df_build_heat_shares_def = pd.DataFrame()
+        
+        # Create dataframes to concatenate info for Industry
+        df_industry_consump_def = pd.DataFrame()
+        df_industry_shares_def = pd.DataFrame()
+        df_industry_heat_def = pd.DataFrame()
+        df_industry_heat_shares_def = pd.DataFrame()
+        
+        
+        # Fetch and calculate and append the raw and processed series for each year
+        dict_df = {}
+        
+        # Get country name
+        country_name = c.get_country_data(country_code, start_year)
+        country_name = country_name['Name'].lower()
+        
+        # ////////////////////////////////////////////////////////////////////////////////////////
+        # Create a first run to calculate the Renewable electricity for heat for each country    
+        # ////////////////////////////////////////////////////////////////////////////////////////
+        
+        df = d.import_data(country_name, country_code, stop_year)
+        df_nonOECD = d.import_data(nonOECD_name, nonOECD_name, stop_year)
+            
+        # Build Heat and Bio
+        df_heat_bio = h_b.build(df, df_nonOECD, is_OECD, stop_year, country_name)
+        df_heat_bio = df_heat_bio.fillna(0)
+            
+        # Build Raw Series
+        df_raw = r_s.build(df, df_nonOECD, df_heat_bio, is_OECD, stop_year, country_name)
+        df_raw = df_raw.fillna(0)
+            
+        # Build adjustment factors
+        df_adj_factors = e_a.build_adjustment_factors(df, stop_year)
+        df_adj_factors = df_adj_factors.fillna(0)
+        
+        # Build adjusted series
+        df_adj_series = a_s.build(df_raw, df_adj_factors, stop_year)
+        df_adj_series = df_adj_series.fillna(0)
+        
+        # Series of modern renewable - including renew eletricity for the last year    
+        renew_elec_adj_share_country = df_adj_series[stop_year]['TFEC (TJ) - Electricity - Renewable']/df_raw[stop_year]["Electricity consumption"]
+        df_renew_elec_heat_build = e_h.build(start_year, stop_year, country_name, renew_elec_adj_share_country, df) 
+        
+    
+        for y in range(start_year, stop_year+1):
+    
+            # Import data and nonOECD dataframes
+            df = d.import_data(country_name, country_code, y)
+            df_nonOECD = d.import_data(nonOECD_name, nonOECD_name, y)
+            
+            # Add df to the dictionary
+            dict_df[y] = df
+            
+            # Build Heat and Bio
+            df_heat_bio = h_b.build(df, df_nonOECD, is_OECD, y, country_name)
+            df_heat_bio = df_heat_bio.fillna(0)
+            
+            # Build Raw Series
+            df_raw = r_s.build(df, df_nonOECD, df_heat_bio, is_OECD, y, country_name)
+            df_raw = df_raw.fillna(0)
+            
+            # Build adjustment factors
+            df_adj_factors = e_a.build_adjustment_factors(df, y)
+            df_adj_factors = df_adj_factors.fillna(0)
+            
+            # Build adjusted series
+            df_adj_series = a_s.build(df_raw, df_adj_factors, y)
+            df_adj_series = df_adj_series.fillna(0)
+            
+            # Build Renewable Electricity for Heat in Buildings and Industry        
+            df_renew_elec_heat_build_industry = e_h.build_industry_buildings(country_name, df_renew_elec_heat_build, df, df_adj_series, df_raw, y)
+            
+    
+            # Build sectoral
+            df_sector_disconnected, df_sector_disconnected_additional_data = s_d.build(df_renew_elec_heat_build_industry, country_name, country_code, df_adj_series, df_raw, df, y)
+            df_sector_disconnected = df_sector_disconnected.fillna(0) 
+            df_sector_disconnected_additional_data = df_sector_disconnected_additional_data.fillna(0)
+            
+            # Build End Use
+            df_tfec_end_use, df_share_end_use, df_share_renew_end_use = e_u.build(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y)
+            
+            df_tfec_end_use = df_tfec_end_use.fillna(0)
+            df_share_end_use = df_share_end_use.fillna(0)
+            df_share_renew_end_use = df_share_renew_end_use.fillna(0)
+            
+    
+            # ////////////////////////////////
+            # -------Calculate Economy--------
+            # ////////////////////////////////      
+            
+            economic_param = c.get_country_data(country_code, y)
+            df_econo_para = e.calculate_economic_param(economic_param, y)
+            df_tfec = e.calculate_tfec(country_name, df, df_adj_series, y)
+            df_tfec_modern_renew = e.calculate_tfec_modern_renew(df_adj_series, y)
+            df_shares = e.calculate_shares(df_adj_series, df, y)
+            df_shares_modern_renew = e.calculate_shares_modern_renew(df_adj_series, y)
+            df_electricity_s_d, df_transport_s_d, df_heat_s_d = e.calculate_sectoral_disconnect(df_sector_disconnected, df_adj_series, df_sector_disconnected_additional_data, y)
+    
+            # Concatenate df's Economy
+            df_econo_para_def = pd.concat([df_econo_para_def, df_econo_para], axis=1, ignore_index=True)
+            df_tfec_def = pd.concat([df_tfec_def, df_tfec], axis=1, ignore_index=True)
+            df_tfec_modern_renew_def = pd.concat([df_tfec_modern_renew_def, df_tfec_modern_renew], axis=1, ignore_index=True)
+            df_shares_def = pd.concat([df_shares_def, df_shares], axis=1, ignore_index=True)      
+            df_share_tfec_modern_renew = pd.concat([df_share_tfec_modern_renew, df_shares_modern_renew], axis=1, ignore_index=True) 
+            df_electricity_s_d_def = pd.concat([df_electricity_s_d_def, df_electricity_s_d], axis=1, ignore_index=True) 
+            df_transport_s_d_def = pd.concat([df_transport_s_d_def, df_transport_s_d], axis=1, ignore_index=True) 
+            df_heat_s_d_def = pd.concat([df_heat_s_d_def, df_heat_s_d], axis=1, ignore_index=True) 
+            df_tfec_end_use_def = pd.concat([df_tfec_end_use_def, df_tfec_end_use], axis=1, ignore_index=True) 
+            df_share_end_use_def = pd.concat([df_share_end_use_def, df_share_end_use], axis=1, ignore_index=True) 
+            df_share_renew_end_use_def = pd.concat([df_share_renew_end_use_def, df_share_renew_end_use], axis=1, ignore_index=True) 
+            
+    
+            # ////////////////////////////////
+            # --------Calculate Power---------
+            # ////////////////////////////////   
+            
+            df_elec_produc = p.calculate_elec_production(df_raw,df,y)
+            df_elec_produc_shares = p.calculate_elec_production_shares(df_elec_produc, y)
+            df_elec_consump = p.calculate_elec_consumption(df_adj_series, df_raw, y)
+            df_elec_consump_shares = p.calculate_elec_consumption_shares(df_elec_consump, y)
+            
+            # Concatenate df's Power
+            df_elec_produc_def = pd.concat([df_elec_produc_def, df_elec_produc], axis=1, ignore_index=True)
+            df_elec_produc_shares_def = pd.concat([df_elec_produc_shares_def, df_elec_produc_shares], axis=1, ignore_index=True) 
+            df_elec_consump_def = pd.concat([df_elec_consump_def, df_elec_consump], axis=1, ignore_index=True) 
+            df_elec_consump_shares_def = pd.concat([df_elec_consump_shares_def, df_elec_consump_shares], axis=1, ignore_index=True) 
+            
+    
+            # ////////////////////////////////
+            # --------Calculate Heat----------
+            # ////////////////////////////////  
+            
+            df_heat_consump = h.calculate_heat_consump(df_raw, df_adj_series, df_sector_disconnected_additional_data, y)
+            df_heat_consump_shares = h.calculate_heat_consump_shares(df_heat_consump, y)
+            
+            # Concatenate df's Heat
+            df_heat_consump_def = pd.concat([df_heat_consump_def, df_heat_consump], axis=1, ignore_index=True)
+            df_heat_consump_shares_def = pd.concat([df_heat_consump_shares_def, df_heat_consump_shares], axis=1, ignore_index=True)
+            
+    
+            # ////////////////////////////////
+            # ------Calculate Transport-------
+            # ////////////////////////////////  
+            
+            df_transp_consump = t.calculate_trans_consump(df_sector_disconnected, df_sector_disconnected_additional_data, y)
+            df_transp_consump_shares = t.calculate_trans_consump_shares(df_transp_consump, y)
+            
+            # Concatenate df's Transport
+            df_transp_consump_def = pd.concat([df_transp_consump_def, df_transp_consump], axis=1, ignore_index=True)
+            df_transp_consump_shares_def = pd.concat([df_transp_consump_shares_def, df_transp_consump_shares], axis=1, ignore_index=True)
+            
+            
+            # ////////////////////////////////
+            # ------Calculate Buildings-------
+            # ////////////////////////////////    
+            
+            df_build_consumption = b.calculate_build_consump(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y)
+            df_build_shares = b.calculate_build_consump_shares(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, df_build_consumption, y)                               
+            df_build_heat = b.calculate_heat_build(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y)
+            df_build_heat_shares = b.calculate_heat_build_shares(df_build_heat, y)
+    
+            # Concatenate df's Buildings
+            df_build_consump_def = pd.concat([df_build_consump_def, df_build_consumption], axis=1, ignore_index=True)
+            df_build_shares_def = pd.concat([df_build_shares_def, df_build_shares], axis=1, ignore_index=True)
+            df_build_heat_def = pd.concat([df_build_heat_def, df_build_heat], axis=1, ignore_index=True)
+            df_build_heat_shares_def = pd.concat([df_build_heat_shares_def, df_build_heat_shares], axis=1, ignore_index=True)
+    
+    
+            # ////////////////////////////////
+            # ------Calculate Industry-------
+            # ////////////////////////////////       
+    
+            df_industry_consumption = i.calculate_industry_consump(df, df_sector_disconnected, df_sector_disconnected_additional_data, df_raw, df_adj_series, y)
+            df_industry_shares = i.calculate_industry_consump_shares(df, df_industry_consumption, df_adj_series, df_sector_disconnected_additional_data, df_raw, y)
+            df_industry_heat = i.calculate_heat_industry(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y)
+            df_industry_heat_shares = i.calculate_heat_industry_shares(df_industry_heat, y)
+    
+            # Concatenate df's Industry
+            df_industry_consump_def = pd.concat([df_industry_consump_def, df_industry_consumption], axis=1, ignore_index=True)
+            df_industry_shares_def = pd.concat([df_industry_shares_def, df_industry_shares], axis=1, ignore_index=True)
+            df_industry_heat_def = pd.concat([df_industry_heat_def, df_industry_heat], axis=1, ignore_index=True)
+            df_industry_heat_shares_def = pd.concat([df_industry_heat_shares_def, df_industry_heat_shares], axis=1, ignore_index=True)
+     
+    
+        # Rename dataframes columns with the selected years
+        dic_names_column = {}
+        
+        for l, y in enumerate(range(start_year, stop_year+1)):
+            dic_names_column[l] = y
+        
+        # Economy
+        df_econo_para_def.rename(columns=dic_names_column, inplace=True)
+        df_tfec_def.rename(columns=dic_names_column, inplace=True)
+        df_tfec_modern_renew_def.rename(columns=dic_names_column, inplace=True)
+        df_shares_def.rename(columns=dic_names_column, inplace=True)
+        df_share_tfec_modern_renew.rename(columns=dic_names_column, inplace=True)
+        df_electricity_s_d_def.rename(columns=dic_names_column, inplace=True)
+        df_transport_s_d_def.rename(columns=dic_names_column, inplace=True)
+        df_heat_s_d_def.rename(columns=dic_names_column, inplace=True)
+        df_tfec_end_use_def.rename(columns=dic_names_column, inplace=True)
+        df_share_end_use_def.rename(columns=dic_names_column, inplace=True)
+        df_share_renew_end_use_def.rename(columns=dic_names_column, inplace=True)
+        
+            
+        # Power
+        df_elec_produc_def.rename(columns=dic_names_column, inplace=True)
+        df_elec_produc_shares_def.rename(columns=dic_names_column, inplace=True)
+        df_elec_consump_def.rename(columns=dic_names_column, inplace=True)
+        df_elec_consump_shares_def.rename(columns=dic_names_column, inplace=True)
+        
+        # Heat
+        df_heat_consump_def.rename(columns=dic_names_column, inplace=True)
+        df_heat_consump_shares_def.rename(columns=dic_names_column, inplace=True)
+        
+        # Transport
+        df_transp_consump_def.rename(columns=dic_names_column, inplace=True)
+        df_transp_consump_shares_def.rename(columns=dic_names_column, inplace=True)
+        
+        # Buildings
+        df_build_consump_def.rename(columns=dic_names_column, inplace=True)
+        df_build_shares_def.rename(columns=dic_names_column, inplace=True)
+        df_build_heat_def.rename(columns=dic_names_column, inplace=True)
+        df_build_heat_shares_def.rename(columns=dic_names_column, inplace=True)
+        
+        # Industry
+        df_industry_consump_def.rename(columns=dic_names_column, inplace=True)
+        df_industry_shares_def.rename(columns=dic_names_column, inplace=True)
+        df_industry_heat_def.rename(columns=dic_names_column, inplace=True)
+        df_industry_heat_shares_def.rename(columns=dic_names_column, inplace=True)
+        
+        
+        # ////////////////////////////////
+        # -------------Correct Heat, Buildings, Industry-------------
+        # ////////////////////////////////  
+    
+        df_heat_consump_def = h.correct_heat_consump(df_heat_consump_def, df_electricity_s_d_def)
+        df_heat_consump_shares_def = h.correct_heat_shares(df_heat_consump_shares_def, df_heat_consump_def)
+
+        df_build_heat_def = b.correct_build_heat_def(df_build_heat_def, df_electricity_s_d_def)
+        df_build_heat_shares_def = b.correct_build_heat_shares(df_build_heat_shares_def, df_build_heat_def)
+
+        df_industry_heat_def = i.correct_industry_heat_def(df_industry_heat_def, df_electricity_s_d_def)
+        df_industry_heat_shares_def = i.correct_industry_heat_shares(df_industry_heat_shares_def, df_industry_heat_def)
+
+
+    
+        # ////////////////////////////////
+        # -------------Export-------------
+        # ////////////////////////////////  
+    
+        want_to_export = True
+    
+        if want_to_export:
+            print(f"Creating {country_name.title()}")
+
+
+            # ////////////////////////////////
+        # ---------Build Economy----------
+        # ////////////////////////////////  
+                
+            e.create_excel(country_name,
+                           country_code,
+                           df_econo_para_def, 
+                           df_tfec_def,
+                           df_tfec_modern_renew_def, 
+                           df_shares_def,
+                           df_share_tfec_modern_renew,
+                           df_electricity_s_d_def,
+                           df_transport_s_d_def,
+                           df_heat_s_d_def,
+                           df_tfec_end_use_def,
+                           df_share_end_use_def,
+                           df_share_renew_end_use_def)
+            
+        
+        # ////////////////////////////////
+        # ----------Build Power-----------
+        # ////////////////////////////////     
+        
+            p.create_excel(country_name,
+                            country_code,
+                            df_elec_produc_def, 
+                            df_elec_produc_shares_def,
+                            df_elec_consump_def,
+                            df_elec_consump_shares_def)
+        
+        
+        # ////////////////////////////////
+        # ----------Build Heat------------
+        # ////////////////////////////////     
+        
+            h.create_excel(country_name,
+                            country_code,
+                            df_heat_consump_def,
+                            df_heat_consump_shares_def)
+        
+        
+        # ////////////////////////////////
+        # -------Build Transport----------
+        # ////////////////////////////////     
+        
+            t.create_excel(country_name,
+                            country_code,
+                            df_transp_consump_def,
+                            df_transp_consump_shares_def)
+            
+        
+        # ////////////////////////////////
+        # -------Build Buildings----------
+        # ////////////////////////////////
+        
+            b.create_excel(country_name,
+                            country_code,
+                            df_build_consump_def,
+                            df_build_shares_def,
+                            df_build_heat_def,
+                            df_build_heat_shares_def)
+
+
+        # ////////////////////////////////
+        # -------Build Industry----------
+        # ////////////////////////////////
+        
+            i.create_excel(country_name, 
+                           country_code,
+                           df_industry_consump_def,
+                           df_industry_shares_def,
+                           df_industry_heat_def,
+                           df_industry_heat_shares_def)
+
+        #break
+
+    
+    
+    
+    
+
+
+
+
+    
+    
