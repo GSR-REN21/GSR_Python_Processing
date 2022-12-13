@@ -28,43 +28,42 @@ class Industry:
         self.orange = "#EA7B1A"
         self.purple = "#64487D"
 
-    def calculate_industry_consump (self, df, df_sector_disconnected, sector_disconnected_additional_data, df_raw_series, adj_series, year):
+    def calculate_industry_consump (self, df, df_sector_disconnected, sector_disconnected_additional_data, df_raw_series, adj_series, year, df_heat_bio):
         
-        tfec_industry = df["Total"]["Industry"] + df["Total"]["Agriculture/forestry"] + df["Total"]["Fishing"]
-        tfec_industry_elec = df["Electricity"]["Industry"] + df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"]
+        tfec_industry = df["Total"]["Industry"]
+        tfec_industry_elec = df["Electricity"]["Industry"]
     
         tfec_heat_indus = df["Total"]["Industry"] - df["Electricity"]["Industry"]
-        tfec_heat_agri = df["Total"]["Agriculture/forestry"] - df["Electricity"]["Agriculture/forestry"]
-        tfec_heat_fish = df["Total"]["Fishing"] - df["Electricity"]["Fishing"]
-        renew_power_heat = sector_disconnected_additional_data[year]['Renewable Electricity Industry']/df_sector_disconnected[year]['Share (%) - TFEC - Electricity - Renewable']
-        
-        tfec_heat_industry = tfec_heat_indus + tfec_heat_agri + tfec_heat_fish + renew_power_heat 
+        factor = (df["Electricity"]["Industry"]) / (df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"] + df["Electricity"]["Industry"])
+        renew_power_heat = sector_disconnected_additional_data[year]['Renewable Electricity Industry']*1000*factor/df_sector_disconnected[year]['Share (%) - TFEC - Electricity - Renewable']
+
+        tfec_heat_industry = tfec_heat_indus + renew_power_heat
         
         # //// Renewables ////
         
         renew_elec_adj_share = adj_series[year]['TFEC (TJ) - Electricity - Renewable']/df_raw_series[year]["Electricity consumption"]
         renew_heat_prod_share = df_raw_series[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
-        bio_heat_industry = df_raw_series[year]['Modern renewable heat (TJ) - Bioenergy industry and agriculture - Renewable direct ']
-        
+
+        bio_heat_industry = df_heat_bio[year]['Industry (TJ) - Total renewable direct use']
+
         a = df["Electricity"]["Industry"]
-        b = df["Electricity"]["Agriculture/forestry"]
-        c = df["Electricity"]["Fishing"]
+        b = 0
+        c = 0
         renew_elec_industry = (a+b+c)*renew_elec_adj_share
         
         a = df["Solar thermal"]["Industry"]
-        b = df["Solar thermal"]["Agriculture/forestry"]
-        c = df["Solar thermal"]["Fishing"]
+        b = 0
+        c = 0
         solar_heat_industry = (a+b+c)
         
         a = df["Geothermal"]["Industry"]
-        b = df["Geothermal"]["Agriculture/forestry"]
-        c = df["Geothermal"]["Fishing"]  
+        b = 0
+        c = 0
         geo_industry = (a+b+c)
-        
-        
+
         a = df["Heat"]["Industry"]
-        b = df["Heat"]["Agriculture/forestry"]
-        c = df["Heat"]["Fishing"]  
+        b = 0
+        c = 0
         renew_heat_industry = (a+b+c)*renew_heat_prod_share
         
         renew_industry = bio_heat_industry + renew_elec_industry + solar_heat_industry + geo_industry + renew_heat_industry
@@ -93,31 +92,36 @@ class Industry:
         return df_industry_consumption
         
 
-    def calculate_industry_consump_shares (self, df, df_industry_consumption, df_adj_series, sector_disconnected_additional_data, df_raw, year):
+    def calculate_industry_consump_shares (self, df, df_industry_consumption, df_adj_series, sector_disconnected_additional_data, df_raw, year, df_heat_bio):
         
-        tfec_industry = df["Total"]["Industry"] + df["Total"]["Agriculture/forestry"] + df["Total"]["Fishing"]
+        tfec_industry = df["Total"]["Industry"]
 
         share_fossil = df_industry_consumption[year]['TFEC (TJ) - Industry - Fossil fuels']/tfec_industry
-
         renew_industry = df_industry_consumption[year]['TFEC (TJ) - Industry - Renewable']
         share_renew = renew_industry/tfec_industry
         
         #renew_elec = (sector_disconnected_additional_data[year]['Renewable Electricity Industry'])*1000 # values in exajoules
         renew_elec_adj_share = df_adj_series[year]['TFEC (TJ) - Electricity - Renewable'] / df_raw[year]["Electricity consumption"]
-        renew_elec = (df["Electricity"]["Industry"] + df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"])*renew_elec_adj_share
+        renew_elec = (df["Electricity"]["Industry"])*renew_elec_adj_share
         share_renew_elec = renew_elec/tfec_industry
 
 
-        dhc_industry = df["Heat"]["Industry"] + df["Heat"]["Agriculture/forestry"] + df["Heat"]["Fishing"]
+        dhc_industry = df["Heat"]["Industry"]
         renew_dhc_industry = dhc_industry * df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
-        bioenergy_industry = df_raw[year]['Modern renewable heat (TJ) - Bioenergy industry and agriculture'] + renew_dhc_industry
-        share_bioenergy = bioenergy_industry/tfec_industry
+
+        direct_renew_industry = df_heat_bio[year]['Industry (TJ) - Total renewable direct use']
+        direct_geo_industry = df_heat_bio[year]['Industry (TJ) - Geothermal direct use']
+        direct_csp_industry = df_heat_bio[year]['Industry (TJ) - Solar thermal direct use']
+        bioenergy_industry = direct_renew_industry - direct_geo_industry - direct_csp_industry
+
+        bioenergy_industry_total = bioenergy_industry + renew_dhc_industry
+        share_bioenergy = bioenergy_industry_total/tfec_industry
         
         
-        solar_heat_industry = df["Solar thermal"]["Industry"] + df["Solar thermal"]["Agriculture/forestry"] + df["Solar thermal"]["Fishing"]
+        solar_heat_industry = df["Solar thermal"]["Industry"]
         share_solar_heat = solar_heat_industry/tfec_industry
         
-        geo_heat_industry = df["Geothermal"]["Industry"] + df["Geothermal"]["Agriculture/forestry"] + df["Geothermal"]["Fishing"]
+        geo_heat_industry = df["Geothermal"]["Industry"]
         share_geo_heat = geo_heat_industry/tfec_industry
         
         
@@ -141,29 +145,30 @@ class Industry:
         df_industry_shares.set_index("Variable", drop=True, inplace=True)  
         
         return df_industry_shares
-    
-    
-    
-    def calculate_heat_industry (self, df, df_raw, df_adj_series, sector_disconnected_additional_data, year):
-        
-        tfec_industry = df["Total"]["Industry"] + df["Total"]["Agriculture/forestry"] + df["Total"]["Fishing"]
 
-        tfec_elec_industry = df["Electricity"]["Industry"] + df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"]
+    def calculate_heat_industry (self, df, df_raw, df_adj_series, sector_disconnected_additional_data, year, df_heat_bio):
+        
+        tfec_industry = df["Total"]["Industry"]
+        tfec_elec_industry = df["Electricity"]["Industry"]
 
         renew_share = df_adj_series[year]['TFEC (TJ) - Electricity - Renewable']/df_raw[year]['Electricity consumption']
-        renew_ele_industry_heat = (sector_disconnected_additional_data[year]['Renewable Electricity Industry'])*1000 # values in exajoules
+        factor = (df["Electricity"]["Industry"]) / (df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"] + df["Electricity"]["Industry"])
+        renew_ele_industry_heat = (sector_disconnected_additional_data[year]['Renewable Electricity Industry'])*1000*factor # values in exajoules
         tfec_elec_for_heat_industry = renew_ele_industry_heat/renew_share
         non_renew_ele_industry_heat = tfec_elec_for_heat_industry - renew_ele_industry_heat
         tfec_heat_industry = tfec_industry - tfec_elec_industry + tfec_elec_for_heat_industry
         
         # Renewables
         dhc_ind = df["Heat"]["Industry"]
-        dhc_agri = df["Heat"]["Agriculture/forestry"]
-        dhc_fishing = df["Heat"]["Fishing"]
-        renew_dhc_industry = (dhc_ind + dhc_agri + dhc_fishing)*df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
-        bioenergy_industry = df_raw[year]['Modern renewable heat (TJ) - Bioenergy industry and agriculture']
-        solar_heat_industry = df["Solar thermal"]["Industry"] + df["Solar thermal"]["Agriculture/forestry"] + df["Solar thermal"]["Fishing"]
-        geo_heat_industry = df["Geothermal"]["Industry"] + df["Geothermal"]["Agriculture/forestry"] + df["Geothermal"]["Fishing"]        
+        renew_dhc_industry = (dhc_ind)*df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
+
+        direct_renew_industry = df_heat_bio[year]['Industry (TJ) - Total renewable direct use']
+        direct_geo_industry = df_heat_bio[year]['Industry (TJ) - Geothermal direct use']
+        direct_csp_industry = df_heat_bio[year]['Industry (TJ) - Solar thermal direct use']
+        bioenergy_industry = direct_renew_industry - direct_geo_industry - direct_csp_industry
+
+        solar_heat_industry = df["Solar thermal"]["Industry"]
+        geo_heat_industry = df["Geothermal"]["Industry"]
         direct_renew_industry = bioenergy_industry + solar_heat_industry + geo_heat_industry
         modern_renew_industry = renew_dhc_industry + direct_renew_industry + renew_ele_industry_heat
         
@@ -174,7 +179,7 @@ class Industry:
         # Renew
         renew_heat_industry = tfec_heat_industry - direct_fossil
 
-        dhc_industry = dhc_ind + dhc_agri + dhc_fishing
+        dhc_industry = dhc_ind
         non_renew_dhc_industry = dhc_industry - renew_dhc_industry
         
         bioenergy_industry_dhc = bioenergy_industry + (renew_dhc_industry*0.95)
@@ -231,26 +236,6 @@ class Industry:
         
         return df_heat_industry_shares
 
-
-    def correct_industry_heat_def(self, df_to_correct, df_electricity_s_d_def):
-
-        for i in range(-2, -df_to_correct.shape[1] - 1, -1):
-            total_elec_heat = df_to_correct.iloc[3, i + 1]
-            diff_share = df_electricity_s_d_def.iloc[1, i + 1] - df_electricity_s_d_def.iloc[1, i]
-            df_to_correct.iloc[3, i] = total_elec_heat * (1 - diff_share)
-
-        for i in range(0, df_to_correct.shape[1]):
-            df_to_correct.iloc[5, i] = df_to_correct.iloc[3, i] - df_to_correct.iloc[4, i]
-
-        return df_to_correct
-
-    def correct_industry_heat_shares(self, df_to_correct, df_consump):
-        for i in range(0, df_to_correct.shape[1]):
-            df_to_correct.iloc[2, i] = df_consump.iloc[3, i] / df_consump.iloc[0, i]
-            df_to_correct.iloc[3, i] = df_consump.iloc[4, i] / df_consump.iloc[0, i]
-            df_to_correct.iloc[4, i] = df_consump.iloc[5, i] / df_consump.iloc[0, i]
-
-        return df_to_correct
 
     def create_excel(self, country_name, country_code, df_industry_consump_def, df_industry_shares_def, df_industry_heat_def, df_industry_heat_shares_def):
         

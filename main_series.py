@@ -25,6 +25,7 @@ from Buildings import Buildings
 from EndSector import EndUse
 from Industry import Industry
 from CreateRenewableElectrictyHeat import CreateRenewableElectrictyHeat
+from Agriculture import Agriculture
 import pandas as pd
 
 
@@ -71,6 +72,7 @@ if __name__ == "__main__":
     e_u = EndUse()
     e_h = CreateRenewableElectrictyHeat()
     i = Industry()
+    a = Agriculture()
     # plot_sectoral = PlotRenewTFECFinalEnergyUse()
     # plot_bioenergy = PlotBioenergy()
     
@@ -121,6 +123,12 @@ if __name__ == "__main__":
         df_industry_shares_def = pd.DataFrame()
         df_industry_heat_def = pd.DataFrame()
         df_industry_heat_shares_def = pd.DataFrame()
+
+        # Create dataframes to concatenate info for Agriculture
+        df_agri_consump_def = pd.DataFrame()
+        df_agri_shares_def = pd.DataFrame()
+        df_agri_heat_def = pd.DataFrame()
+        df_agri_heat_shares_def = pd.DataFrame()
         
         
         # Fetch and calculate and append the raw and processed series for each year
@@ -156,7 +164,7 @@ if __name__ == "__main__":
         # Series of modern renewable - including renew eletricity for the last year    
         renew_elec_adj_share_country = df_adj_series[stop_year]['TFEC (TJ) - Electricity - Renewable']/df_raw[stop_year]["Electricity consumption"]
         df_renew_elec_heat_build = e_h.build(start_year, stop_year, country_name, renew_elec_adj_share_country, df) 
-        
+
     
         for y in range(start_year, stop_year+1):
     
@@ -286,9 +294,9 @@ if __name__ == "__main__":
             # ------Calculate Industry-------
             # ////////////////////////////////       
     
-            df_industry_consumption = i.calculate_industry_consump(df, df_sector_disconnected, df_sector_disconnected_additional_data, df_raw, df_adj_series, y)
-            df_industry_shares = i.calculate_industry_consump_shares(df, df_industry_consumption, df_adj_series, df_sector_disconnected_additional_data, df_raw, y)
-            df_industry_heat = i.calculate_heat_industry(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y)
+            df_industry_consumption = i.calculate_industry_consump(df, df_sector_disconnected, df_sector_disconnected_additional_data, df_raw, df_adj_series, y, df_heat_bio)
+            df_industry_shares = i.calculate_industry_consump_shares(df, df_industry_consumption, df_adj_series, df_sector_disconnected_additional_data, df_raw, y, df_heat_bio)
+            df_industry_heat = i.calculate_heat_industry(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y, df_heat_bio)
             df_industry_heat_shares = i.calculate_heat_industry_shares(df_industry_heat, y)
     
             # Concatenate df's Industry
@@ -296,7 +304,21 @@ if __name__ == "__main__":
             df_industry_shares_def = pd.concat([df_industry_shares_def, df_industry_shares], axis=1, ignore_index=True)
             df_industry_heat_def = pd.concat([df_industry_heat_def, df_industry_heat], axis=1, ignore_index=True)
             df_industry_heat_shares_def = pd.concat([df_industry_heat_shares_def, df_industry_heat_shares], axis=1, ignore_index=True)
-     
+
+            # ////////////////////////////////
+            # ------Calculate Agriculture-------
+            # ////////////////////////////////
+
+            df_agri_consumption = a.calculate_agri_consump(df, df_sector_disconnected, df_sector_disconnected_additional_data, df_raw, df_adj_series, y, df_heat_bio)
+            df_agri_shares = a.calculate_agri_consump_shares(df, df_agri_consumption, df_adj_series, df_sector_disconnected_additional_data, df_raw, y, df_heat_bio)
+            df_agri_heat = a.calculate_heat_agri(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y, df_heat_bio)
+            df_agri_heat_shares = a.calculate_heat_agri_shares(df_agri_heat, y)
+
+            # Concatenate df's Agriculture
+            df_agri_consump_def = pd.concat([df_agri_consump_def, df_agri_consumption], axis=1, ignore_index=True)
+            df_agri_shares_def = pd.concat([df_agri_shares_def, df_agri_shares], axis=1, ignore_index=True)
+            df_agri_heat_def = pd.concat([df_agri_heat_def, df_agri_heat], axis=1, ignore_index=True)
+            df_agri_heat_shares_def = pd.concat([df_agri_heat_shares_def, df_agri_heat_shares], axis=1, ignore_index=True)
     
         # Rename dataframes columns with the selected years
         dic_names_column = {}
@@ -343,6 +365,12 @@ if __name__ == "__main__":
         df_industry_shares_def.rename(columns=dic_names_column, inplace=True)
         df_industry_heat_def.rename(columns=dic_names_column, inplace=True)
         df_industry_heat_shares_def.rename(columns=dic_names_column, inplace=True)
+
+        # Agriculture
+        df_agri_consump_def.rename(columns=dic_names_column, inplace=True)
+        df_agri_shares_def.rename(columns=dic_names_column, inplace=True)
+        df_agri_heat_def.rename(columns=dic_names_column, inplace=True)
+        df_agri_heat_shares_def.rename(columns=dic_names_column, inplace=True)
         
         
         # ////////////////////////////////
@@ -443,6 +471,17 @@ if __name__ == "__main__":
                            df_industry_shares_def,
                            df_industry_heat_def,
                            df_industry_heat_shares_def)
+
+        # ////////////////////////////////
+        # -------Build Agriculture-------
+        # ////////////////////////////////
+
+            a.create_excel(country_name,
+                           country_code,
+                           df_agri_consump_def,
+                           df_agri_shares_def,
+                           df_agri_heat_def,
+                           df_agri_heat_shares_def)
 
         #break
 
