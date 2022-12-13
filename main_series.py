@@ -349,14 +349,14 @@ if __name__ == "__main__":
         # -------------Correct Heat, Buildings, Industry-------------
         # ////////////////////////////////  
     
-        df_heat_consump_def = h.correct_heat_consump(df_heat_consump_def, df_electricity_s_d_def)
-        df_heat_consump_shares_def = h.correct_heat_shares(df_heat_consump_shares_def, df_heat_consump_def)
+        # df_heat_consump_def = h.correct_heat_consump(df_heat_consump_def, df_electricity_s_d_def)
+        # df_heat_consump_shares_def = h.correct_heat_shares(df_heat_consump_shares_def, df_heat_consump_def)
 
-        df_build_heat_def = b.correct_build_heat_def(df_build_heat_def, df_electricity_s_d_def)
-        df_build_heat_shares_def = b.correct_build_heat_shares(df_build_heat_shares_def, df_build_heat_def)
+        # df_build_heat_def = b.correct_build_heat_def(df_build_heat_def, df_electricity_s_d_def)
+        # df_build_heat_shares_def = b.correct_build_heat_shares(df_build_heat_shares_def, df_build_heat_def)
 
-        df_industry_heat_def = i.correct_industry_heat_def(df_industry_heat_def, df_electricity_s_d_def)
-        df_industry_heat_shares_def = i.correct_industry_heat_shares(df_industry_heat_shares_def, df_industry_heat_def)
+        # df_industry_heat_def = i.correct_industry_heat_def(df_industry_heat_def, df_electricity_s_d_def)
+        # df_industry_heat_shares_def = i.correct_industry_heat_shares(df_industry_heat_shares_def, df_industry_heat_def)
 
 
     
