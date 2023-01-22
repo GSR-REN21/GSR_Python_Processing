@@ -21,17 +21,26 @@ class Industry:
         self.white = '#FFFFFF'        
         self.blue_d = "#02889E"
         self.blue_l = "#81CFE1"
+        self.blue_l_l = "#4F80BD"
         self.red = "#D14648"
         self.green = "#01A93E"
         self.yellow = "#FFBD02"
         self.grey = "#7F7F7F"
         self.orange = "#EA7B1A"
         self.purple = "#64487D"
+        
 
     def calculate_industry_consump (self, df, df_sector_disconnected, sector_disconnected_additional_data, df_raw_series, adj_series, year, df_heat_bio):
         
         tfec_industry = df["Total"]["Industry"]
-        tfec_industry_elec = df["Electricity"]["Industry"]
+        
+        # Deleting the double counting
+        renew_share = adj_series[year]['TFEC (TJ) - Electricity - Renewable']/df_raw_series[year]['Electricity consumption']
+        factor = (df["Electricity"]["Industry"]) / (df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"] + df["Electricity"]["Industry"])
+        renew_ele_industry_heat = (sector_disconnected_additional_data[year]['Renewable Electricity Industry'])*1000*factor # values in exajoules
+        tfec_elec_for_heat_industry = renew_ele_industry_heat/renew_share
+        tfec_industry_elec = df["Electricity"]["Industry"] - tfec_elec_for_heat_industry
+    
     
         tfec_heat_indus = df["Total"]["Industry"] - df["Electricity"]["Industry"]
         factor = (df["Electricity"]["Industry"]) / (df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"] + df["Electricity"]["Industry"])
@@ -92,7 +101,7 @@ class Industry:
         return df_industry_consumption
         
 
-    def calculate_industry_consump_shares (self, df, df_industry_consumption, df_adj_series, sector_disconnected_additional_data, df_raw, year, df_heat_bio):
+    def calculate_industry_consump_shares(self, df, df_industry_consumption, df_adj_series, sector_disconnected_additional_data, df_raw, year, df_heat_bio):
         
         tfec_industry = df["Total"]["Industry"]
 
@@ -235,9 +244,44 @@ class Industry:
         df_heat_industry_shares[year] = df_heat_industry_shares[year]/heat_output
         
         return df_heat_industry_shares
+    
+    
+    
+    def calculate_individual_renew_shares(self, df, df_industry_consumption, year):
+            
+        tfec_industry = df["Total"]["Industry"]
+        renew_industry = df_industry_consumption[year]['TFEC (TJ) - Industry - Renewable']
+        share_renew = renew_industry/tfec_industry
+        
+        # Calculating required individual shares
+        share_renew_mining_quarring = (df["Total"]["Mining and quarrying"]/tfec_industry)*share_renew
+        share_renew_paper_pulp = (df["Total"]["Paper, pulp and printing"]/tfec_industry)*share_renew
+        share_renew_chemical = (df["Total"]["Chemical and petrochemical"]/tfec_industry)*share_renew
+        share_renew_food_tobacco = (df["Total"]["Food and tobacco"]/tfec_industry)*share_renew
+        share_renew_iron_steel = (df["Total"]["Iron and steel"]/tfec_industry)*share_renew
+        
+        indi_renew_shares = [share_renew_mining_quarring,
+                             share_renew_paper_pulp,
+                             share_renew_chemical,
+                             share_renew_food_tobacco,
+                             share_renew_iron_steel]
+        
+        indi_renew_variables = ['Share (%) - Industry TFEC - Renewable - Mining and quarrying',
+                                'Share (%) - Industry TFEC - Renewable - Paper, pulp and printing',
+                                'Share (%) - Industry TFEC - Renewable - Chemical and petrochemical',
+                                'Share (%) - Industry TFEC - Renewable - Food and tobacco',
+                                'Share (%) - Industry TFEC - Renewable - Iron and steel']
+     
+
+        data = {"Variable": indi_renew_variables, year: indi_renew_shares}
+        df_indi_renew_shares = pd.DataFrame(data)
+        df_indi_renew_shares.set_index("Variable", drop=True, inplace=True)  
+        
+        return df_indi_renew_shares
+        
 
 
-    def create_excel(self, country_name, country_code, df_industry_consump_def, df_industry_shares_def, df_industry_heat_def, df_industry_heat_shares_def):
+    def create_excel(self, country_name, country_code, df_industry_consump_def, df_industry_shares_def, df_indi_renew_shares_def, df_industry_heat_def, df_industry_heat_shares_def):
         
         # Get year
         now = datetime.now()
@@ -266,6 +310,7 @@ class Industry:
         
         consumption_format = self.cell_format(font, 11, self.white, self.blue_d, False, True, 'left', False, "general")
         consump_shares_format = self.cell_format(font, 11, self.white, self.blue_l, False, True, 'left', False, "general")
+        consump_indi_renew_shares_format = self.cell_format(font, 11, self.white, self.blue_l_l, False, True, 'left', False, "general")
         
         consumption_heat_format = self.cell_format(font, 11, self.white, self.orange, False, True, 'left', False, "general")
         consump_heat_shares_format = self.cell_format(font, 11, self.white, self.yellow, False, True, 'left', False, "general")
@@ -335,12 +380,44 @@ class Industry:
                                      {'type': 'no_blanks','format': workbook.add_format(consump_shares_format)})  
         
         
+        # Writting sub sub title Shares
+        space_sub_section = 2
+        sub_sub_title = "Individual Renewable Shares (%)"
+        row_indi_shares = row_shares + (row_df_industry_shares + 1) + space_sub_section #+1 df header
+        worksheet.write(row_indi_shares, column_offset, sub_sub_title, workbook.add_format(sub_sub_title_format))
+        
+    
+        # Writting df individual renewable shares 
+        space_sub_title_df = 1
+        df_indi_renew_shares_def.to_excel(writer, sheet_name, startrow= row_indi_shares + space_sub_title_df,startcol=column_offset, index=True, header=True)
+        worksheet.write(row_indi_shares + space_sub_title_df,column_offset, "", workbook.add_format(empty_format))
+        row_df_indi_renew_shares = df_indi_renew_shares_def.shape[0]
+        column_df_indi_renew_shares = df_indi_renew_shares_def.shape[1]
+        
+        
+        
+        worksheet.conditional_format(row_indi_shares + 1 + space_sub_title_df,
+                                     row_offset + 1,
+                                     row_indi_shares + space_sub_title_df + row_df_indi_renew_shares,
+                                     row_offset + 1 + column_df_indi_renew_shares,
+                                     {'type': 'no_blanks','format': workbook.add_format(percentage_format)})   
+        
+        worksheet.conditional_format(row_indi_shares + 1 + space_sub_title_df,
+                                     row_offset,
+                                     row_indi_shares + space_sub_title_df + row_df_indi_renew_shares,
+                                     row_offset,
+                                     {'type': 'no_blanks','format': workbook.add_format(consump_indi_renew_shares_format)})  
+        
+        
+        
+        
+        
         
         
         # Writting sub title Heat in Industry
         space_section = 2
         sub_title = "Heat in Industry"
-        row_heat_build = row_shares + 1 + (row_df_industry_shares + 1) + space_section #+1 df header
+        row_heat_build = row_indi_shares + 1 + (row_df_indi_renew_shares + 1) + space_section #+1 df header
         worksheet.write(row_heat_build, column_offset, sub_title, workbook.add_format(sub_title_format))
         
         # Writting sub sub title Consumption
@@ -404,6 +481,11 @@ class Industry:
         num_columns_excel = column_df_industry_consump # all df's have the same number of columns
         worksheet.set_column(column_offset,column_offset,65) # width of the first column
         worksheet.set_column(column_offset + 1,num_columns_excel,12) # width of the remaining columns
+        
+        
+        
+        
+        
         
 
         # Save excel file

@@ -121,6 +121,7 @@ if __name__ == "__main__":
         # Create dataframes to concatenate info for Industry
         df_industry_consump_def = pd.DataFrame()
         df_industry_shares_def = pd.DataFrame()
+        df_indi_renew_shares_def = pd.DataFrame()
         df_industry_heat_def = pd.DataFrame()
         df_industry_heat_shares_def = pd.DataFrame()
 
@@ -296,12 +297,14 @@ if __name__ == "__main__":
     
             df_industry_consumption = i.calculate_industry_consump(df, df_sector_disconnected, df_sector_disconnected_additional_data, df_raw, df_adj_series, y, df_heat_bio)
             df_industry_shares = i.calculate_industry_consump_shares(df, df_industry_consumption, df_adj_series, df_sector_disconnected_additional_data, df_raw, y, df_heat_bio)
+            df_indi_renew_shares = i.calculate_individual_renew_shares(df, df_industry_consumption, y)
             df_industry_heat = i.calculate_heat_industry(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y, df_heat_bio)
             df_industry_heat_shares = i.calculate_heat_industry_shares(df_industry_heat, y)
     
             # Concatenate df's Industry
             df_industry_consump_def = pd.concat([df_industry_consump_def, df_industry_consumption], axis=1, ignore_index=True)
             df_industry_shares_def = pd.concat([df_industry_shares_def, df_industry_shares], axis=1, ignore_index=True)
+            df_indi_renew_shares_def = pd.concat([df_indi_renew_shares_def, df_indi_renew_shares], axis=1, ignore_index = True)
             df_industry_heat_def = pd.concat([df_industry_heat_def, df_industry_heat], axis=1, ignore_index=True)
             df_industry_heat_shares_def = pd.concat([df_industry_heat_shares_def, df_industry_heat_shares], axis=1, ignore_index=True)
 
@@ -363,6 +366,7 @@ if __name__ == "__main__":
         # Industry
         df_industry_consump_def.rename(columns=dic_names_column, inplace=True)
         df_industry_shares_def.rename(columns=dic_names_column, inplace=True)
+        df_indi_renew_shares_def.rename(columns=dic_names_column, inplace=True)
         df_industry_heat_def.rename(columns=dic_names_column, inplace=True)
         df_industry_heat_shares_def.rename(columns=dic_names_column, inplace=True)
 
@@ -469,6 +473,7 @@ if __name__ == "__main__":
                            country_code,
                            df_industry_consump_def,
                            df_industry_shares_def,
+                           df_indi_renew_shares_def,
                            df_industry_heat_def,
                            df_industry_heat_shares_def)
 

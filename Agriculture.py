@@ -29,9 +29,20 @@ class Agriculture:
         self.purple = "#64487D"
 
     def calculate_agri_consump (self, df, df_sector_disconnected, sector_disconnected_additional_data, df_raw_series, adj_series, year, df_heat_bio):
+                
         
         tfec_agri = df["Total"]["Agriculture/forestry"] + df["Total"]["Fishing"]
-        tfec_agri_elec = df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"]
+        
+        # Delete double counting
+        renew_share = adj_series[year]['TFEC (TJ) - Electricity - Renewable']/df_raw_series[year]['Electricity consumption']
+        factor = (df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"])/(df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"]+df["Electricity"]["Industry"])
+        renew_ele_agri_heat = (sector_disconnected_additional_data[year]['Renewable Electricity Industry'])*1000*factor # this value comes from
+        # WEB[Electricity][Agriculture] + WEB[Electricity][Fishing] / WEB[Electricity][Industry] + WEB[Electricity][Agriculture] + WEB[Electricity][Fishing]
+        tfec_elec_for_heat_agri = renew_ele_agri_heat/renew_share
+        
+        tfec_agri_elec = df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"] - tfec_elec_for_heat_agri
+        
+        
 
         tfec_heat_agri = df["Total"]["Agriculture/forestry"] - df["Electricity"]["Agriculture/forestry"]
         tfec_heat_fish = df["Total"]["Fishing"] - df["Electricity"]["Fishing"]
@@ -141,6 +152,7 @@ class Agriculture:
 
 
     def calculate_heat_agri (self, df, df_raw, df_adj_series, sector_disconnected_additional_data, year, df_heat_bio):
+    
         
         tfec_agri = df["Total"]["Agriculture/forestry"] + df["Total"]["Fishing"]
         tfec_elec_agri = df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"]
