@@ -62,24 +62,32 @@ class EndUse:
         bio_heat_industry = df_raw_series[year]['Modern renewable heat (TJ) - Bioenergy industry and agriculture - Renewable direct ']
         
         a = self.data["Electricity"]["Industry"]
-        b = self.data["Electricity"]["Agriculture/forestry"]
-        c = self.data["Electricity"]["Fishing"]
+        # b = self.data["Electricity"]["Agriculture/forestry"]
+        # c = self.data["Electricity"]["Fishing"]
+        b = 0 
+        c = 0
         renew_elec_industry = (a+b+c)*renew_elec_adj_share
         
         a = self.data["Solar thermal"]["Industry"]
-        b = self.data["Solar thermal"]["Agriculture/forestry"]
-        c = self.data["Solar thermal"]["Fishing"]
+        # b = self.data["Solar thermal"]["Agriculture/forestry"]
+        # c = self.data["Solar thermal"]["Fishing"]
+        b = 0 
+        c = 0
         solar_heat_industry = (a+b+c)
         
         a = self.data["Geothermal"]["Industry"]
-        b = self.data["Geothermal"]["Agriculture/forestry"]
-        c = self.data["Geothermal"]["Fishing"]  
+        # b = self.data["Geothermal"]["Agriculture/forestry"]
+        # c = self.data["Geothermal"]["Fishing"]
+        b = 0 
+        c = 0
         geo_industry = (a+b+c)
         
         
         a = self.data["Heat"]["Industry"]
-        b = self.data["Heat"]["Agriculture/forestry"]
-        c = self.data["Heat"]["Fishing"]  
+        # b = self.data["Heat"]["Agriculture/forestry"]
+        # c = self.data["Heat"]["Fishing"]
+        b = 0 
+        c = 0
         renew_heat_industry = (a+b+c)*renew_heat_prod_share
         
         renew_industry = bio_heat_industry + renew_elec_industry + solar_heat_industry + geo_industry + renew_heat_industry
@@ -88,7 +96,7 @@ class EndUse:
         
         # //////// Agriculture //////////
         
-        bio_heat_industry = df_raw_series[year]['Modern renewable heat (TJ) - Bioenergy industry and agriculture - Renewable direct ']
+        # bio_heat_industry = df_raw_series[year]['Modern renewable heat (TJ) - Bioenergy industry and agriculture - Renewable direct ']
         
         a = 0
         b = self.data["Electricity"]["Agriculture/forestry"]
@@ -111,8 +119,9 @@ class EndUse:
         c = self.data["Heat"]["Fishing"]  
         renew_heat_agriculture = (a+b+c)*renew_heat_prod_share
         
-        renew_agriculture = bio_heat_industry + renew_elec_agriculture + solar_heat_agriculture + geo_agriculture + renew_heat_agriculture
-        share_renew_agriculture = renew_agriculture/tfec_industry
+        # renew_agriculture = bio_heat_industry + renew_elec_agriculture + solar_heat_agriculture + geo_agriculture + renew_heat_agriculture
+        renew_agriculture = renew_elec_agriculture + solar_heat_agriculture + geo_agriculture + renew_heat_agriculture
+        share_renew_agriculture = renew_agriculture/tfec_agriculture
         
         
         
