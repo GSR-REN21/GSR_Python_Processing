@@ -20,12 +20,14 @@ class EndUse:
   
         
         tfec_buildings = self.data["Total"]["Residential"] + self.data["Total"]["Commercial and public services"]
-        tfec_industry = self.data["Total"]["Industry"] + self.data["Total"]["Agriculture/forestry"] + self.data["Total"]["Fishing"]
+        tfec_industry = self.data["Total"]["Industry"]
+        tfec_agriculture = self.data["Total"]["Agriculture/forestry"] + self.data["Total"]["Fishing"]
         tfec_transport = self.data["Total"]["Transport"]
-        tfec = tfec_buildings + tfec_industry + tfec_transport
+        tfec = tfec_buildings + tfec_industry + tfec_agriculture + tfec_transport
               
         share_tfec_buildings = tfec_buildings/tfec
         share_tfec_industry = tfec_industry/tfec
+        share_tfec_agriculture = tfec_agriculture/tfec
         share_tfec_transport = tfec_transport/tfec
         
         
@@ -83,6 +85,37 @@ class EndUse:
         renew_industry = bio_heat_industry + renew_elec_industry + solar_heat_industry + geo_industry + renew_heat_industry
         share_renew_industry = renew_industry/tfec_industry
         
+        
+        # //////// Agriculture //////////
+        
+        bio_heat_industry = df_raw_series[year]['Modern renewable heat (TJ) - Bioenergy industry and agriculture - Renewable direct ']
+        
+        a = 0
+        b = self.data["Electricity"]["Agriculture/forestry"]
+        c = self.data["Electricity"]["Fishing"]
+        renew_elec_agriculture = (a+b+c)*renew_elec_adj_share
+        
+        a = 0
+        b = self.data["Solar thermal"]["Agriculture/forestry"]
+        c = self.data["Solar thermal"]["Fishing"]
+        solar_heat_agriculture = (a+b+c)
+        
+        a = 0
+        b = self.data["Geothermal"]["Agriculture/forestry"]
+        c = self.data["Geothermal"]["Fishing"]  
+        geo_agriculture = (a+b+c)
+        
+        
+        a = 0
+        b = self.data["Heat"]["Agriculture/forestry"]
+        c = self.data["Heat"]["Fishing"]  
+        renew_heat_agriculture = (a+b+c)*renew_heat_prod_share
+        
+        renew_agriculture = bio_heat_industry + renew_elec_agriculture + solar_heat_agriculture + geo_agriculture + renew_heat_agriculture
+        share_renew_agriculture = renew_agriculture/tfec_industry
+        
+        
+        
         # //////// Transport //////////
         
         a = df_sector_disconnected_additional_data[year]["Biofuels Transport"]
@@ -93,15 +126,18 @@ class EndUse:
         
         values_end_sector_tfec = [tfec_buildings,
                                   tfec_industry,
+                                  tfec_agriculture,
                                   tfec_transport]
                                   
         values_end_sector_tfec_share = [share_tfec_buildings,
                                         share_tfec_industry,
+                                        share_tfec_agriculture,
                                         share_tfec_transport]
         
         
         values_end_sector_renew_share = [share_renew_build,
                                          share_renew_industry,
+                                         share_renew_agriculture, 
                                          share_renew_transport]
         
         return values_end_sector_tfec, values_end_sector_tfec_share, values_end_sector_renew_share
@@ -116,15 +152,18 @@ class EndUse:
         
         variables_end_sector_tfec = ["TFEC (TJ) - Buildings",
                                      "TFEC (TJ) - Industry",
+                                     "TFEC (TJ) - Agriculture",
                                      "TFEC (TJ) - Transport"]
 
 
         variables_end_sector_tfec_share = ["Share (%) - TFEC - Buildings",
                                            "Share (%) - TFEC - Industry",
+                                           "Share (%) - TFEC - Agriculture",
                                            "Share (%) - TFEC - Transport"]
 
         variables_end_sector_renew_share = ["Share (%) - TFEC - Buildings - Renewable",
                                             "Share (%) - TFEC - Industry - Renewable",
+                                            "Share (%) - TFEC - Agriculture - Renewable",
                                             "Share (%) - TFEC - Transport - Renewable"]
 
 

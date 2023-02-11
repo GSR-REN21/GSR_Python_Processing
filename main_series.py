@@ -297,7 +297,7 @@ if __name__ == "__main__":
     
             df_industry_consumption = i.calculate_industry_consump(df, df_sector_disconnected, df_sector_disconnected_additional_data, df_raw, df_adj_series, y, df_heat_bio)
             df_industry_shares = i.calculate_industry_consump_shares(df, df_industry_consumption, df_adj_series, df_sector_disconnected_additional_data, df_raw, y, df_heat_bio)
-            df_indi_renew_shares = i.calculate_individual_renew_shares(df, df_industry_consumption, y)
+            df_indi_renew_shares = i.calculate_individual_renew_shares(df, df_industry_consumption, df_industry_shares, y)
             df_industry_heat = i.calculate_heat_industry(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y, df_heat_bio)
             df_industry_heat_shares = i.calculate_heat_industry_shares(df_industry_heat, y)
     

@@ -247,18 +247,49 @@ class Industry:
     
     
     
-    def calculate_individual_renew_shares(self, df, df_industry_consumption, year):
-            
-        tfec_industry = df["Total"]["Industry"]
-        renew_industry = df_industry_consumption[year]['TFEC (TJ) - Industry - Renewable']
-        share_renew = renew_industry/tfec_industry
+    def calculate_individual_renew_shares(self, df, df_industry_consumption, df_industry_shares,  year):
+        
+        
+        share_renew_electricity = df_industry_shares[year]['Share (%) - Industry TFEC - Electricity - Renewable']
         
         # Calculating required individual shares
-        share_renew_mining_quarring = (df["Total"]["Mining and quarrying"]/tfec_industry)*share_renew
-        share_renew_paper_pulp = (df["Total"]["Paper, pulp and printing"]/tfec_industry)*share_renew
-        share_renew_chemical = (df["Total"]["Chemical and petrochemical"]/tfec_industry)*share_renew
-        share_renew_food_tobacco = (df["Total"]["Food and tobacco"]/tfec_industry)*share_renew
-        share_renew_iron_steel = (df["Total"]["Iron and steel"]/tfec_industry)*share_renew
+        share_renew_mining_quarring = (df["Memo: Renewables"]["Mining and quarrying"] + (df["Electricity"]["Mining and quarrying"]*share_renew_electricity))/df["Total"]["Mining and quarrying"]
+        share_renew_paper_pulp = (df["Memo: Renewables"]["Paper, pulp and printing"] + (df["Electricity"]["Paper, pulp and printing"]*share_renew_electricity))/df["Total"]["Paper, pulp and printing"]
+        share_renew_chemical = (df["Memo: Renewables"]["Chemical and petrochemical"] + (df["Electricity"]["Chemical and petrochemical"]*share_renew_electricity))/df["Total"]["Chemical and petrochemical"]
+        share_renew_food_tobacco = (df["Memo: Renewables"]["Food and tobacco"] + (df["Electricity"]["Food and tobacco"]*share_renew_electricity))/df["Total"]["Food and tobacco"]
+        share_renew_iron_steel = (df["Memo: Renewables"]["Iron and steel"] + (df["Electricity"]["Iron and steel"]*share_renew_electricity))/df["Total"]["Iron and steel"]
+        
+        
+        
+        
+        
+
+        # renew_industry = df_industry_consumption[year]['TFEC (TJ) - Industry - Renewable']
+        # share_renew = renew_industry/tfec_industry
+        
+        # #renew_elec = (sector_disconnected_additional_data[year]['Renewable Electricity Industry'])*1000 # values in exajoules
+        # renew_elec_adj_share = df_adj_series[year]['TFEC (TJ) - Electricity - Renewable'] / df_raw[year]["Electricity consumption"]
+        # renew_elec = (df["Electricity"]["Industry"])*renew_elec_adj_share
+        # share_renew_elec = renew_elec/tfec_industry
+        
+        
+        # tfec_industry = df["Total"]["Industry"]
+        # renew_industry = df_industry_consumption[year]['TFEC (TJ) - Industry - Renewable']
+        # share_renew = renew_industry/tfec_industry
+        
+        # # Calculating required individual shares
+        # share_renew_mining_quarring = (df["Memo: Renewables"]["Mining and quarrying"] + (df["Electricity"]["Mining and quarrying"]*share_renew))/df["Total"]["Mining and quarrying"]
+        # share_renew_paper_pulp = (df["Memo: Renewables"]["Paper, pulp and printing"] + (df["Electricity"]["Paper, pulp and printing"]*share_renew))/df["Total"]["Paper, pulp and printing"]
+        # share_renew_chemical = (df["Memo: Renewables"]["Chemical and petrochemical"] + (df["Electricity"]["Chemical and petrochemical"]*share_renew))/df["Total"]["Chemical and petrochemical"]
+        # share_renew_food_tobacco = (df["Memo: Renewables"]["Food and tobacco"] + (df["Electricity"]["Food and tobacco"]*share_renew))/df["Total"]["Food and tobacco"]
+        # share_renew_iron_steel = (df["Memo: Renewables"]["Iron and steel"] + (df["Electricity"]["Iron and steel"]*share_renew))/df["Total"]["Iron and steel"]
+        
+        
+        # share_renew_mining_quarring = (df["Total"]["Mining and quarrying"]/tfec_industry)*share_renew
+        # share_renew_paper_pulp = (df["Total"]["Paper, pulp and printing"]/tfec_industry)*share_renew
+        # share_renew_chemical = (df["Total"]["Chemical and petrochemical"]/tfec_industry)*share_renew
+        # share_renew_food_tobacco = (df["Total"]["Food and tobacco"]/tfec_industry)*share_renew
+        # share_renew_iron_steel = (df["Total"]["Iron and steel"]/tfec_industry)*share_renew
         
         indi_renew_shares = [share_renew_mining_quarring,
                              share_renew_paper_pulp,
