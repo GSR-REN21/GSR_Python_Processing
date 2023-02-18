@@ -26,8 +26,8 @@ from EndSector import EndUse
 from Industry import Industry
 from CreateRenewableElectrictyHeat import CreateRenewableElectrictyHeat
 from Agriculture import Agriculture
+from Projection_n_1 import Projection
 import pandas as pd
-
 
 # from PlotRenewTFECFinalEnergyUse import PlotRenewTFECFinalEnergyUse
 # from PlotBioenergy import PlotBioenergy
@@ -42,6 +42,7 @@ if __name__ == "__main__":
     start_year = 2009
     stop_year = 2020
     country_code = "wld"
+    create_projection = True
     
     # G20 = ["ARG", "AUS", "BRA", "CAN", "CHN", "FRA", "DEU", "IND", "IDN", "ITA", "JPN", "KOR", "MEX",
     #         "RUS", "SAU", "ZAF", "TUR", "USA", "GBR", "EUN"]
@@ -73,8 +74,12 @@ if __name__ == "__main__":
     e_h = CreateRenewableElectrictyHeat()
     i = Industry()
     a = Agriculture()
+    p_n = Projection()
     # plot_sectoral = PlotRenewTFECFinalEnergyUse()
     # plot_bioenergy = PlotBioenergy()
+    
+    
+
     
     
     for code in full_list:
@@ -130,6 +135,9 @@ if __name__ == "__main__":
         df_agri_shares_def = pd.DataFrame()
         df_agri_heat_def = pd.DataFrame()
         df_agri_heat_shares_def = pd.DataFrame()
+        
+        # Adjusted Series dataframe (will include info for the projection if the parameter is true)
+        df_adjusted_series_def = pd.DataFrame()
         
         
         # Fetch and calculate and append the raw and processed series for each year
@@ -191,6 +199,10 @@ if __name__ == "__main__":
             # Build adjusted series
             df_adj_series = a_s.build(df_raw, df_adj_factors, y)
             df_adj_series = df_adj_series.fillna(0)
+            
+            # Concatenate adjusted series
+            df_adjusted_series_def = pd.concat([df_adjusted_series_def, df_adj_series], axis=1, ignore_index=True)
+            
             
             # Build Renewable Electricity for Heat in Buildings and Industry        
             df_renew_elec_heat_build_industry = e_h.build_industry_buildings(country_name, df_renew_elec_heat_build, df, df_adj_series, df_raw, y)
@@ -378,20 +390,45 @@ if __name__ == "__main__":
         
         
         # ////////////////////////////////
-        # -------------Correct Heat, Buildings, Industry-------------
+        # ---------Projection-------------
         # ////////////////////////////////  
     
-        # df_heat_consump_def = h.correct_heat_consump(df_heat_consump_def, df_electricity_s_d_def)
-        # df_heat_consump_shares_def = h.correct_heat_shares(df_heat_consump_shares_def, df_heat_consump_def)
+        if create_projection == True:
+            
+            df_data_projection = p_n.read_projection_data()
+            p_n.check_data(df_data_projection, stop_year, country_code)
+            # p_n.create_projection(df_adj_series, df_raw, df_data_projection, df_adj_factors, stop_year)
+            df_projection = p_n.build(df_adj_series, df_raw, df_data_projection, df_adj_factors, stop_year)
+            df_projection = df_projection.fillna(0)
+            
+            # COncatenate data
+            df_adjusted_series_def = pd.concat([df_adjusted_series_def, df_projection], axis=1, ignore_index=True)
+            
+            # Rename column names
+            for l, y in enumerate(range(start_year, stop_year+2)):
+                dic_names_column[l] = y
 
-        # df_build_heat_def = b.correct_build_heat_def(df_build_heat_def, df_electricity_s_d_def)
-        # df_build_heat_shares_def = b.correct_build_heat_shares(df_build_heat_shares_def, df_build_heat_def)
+            # Adjusted series columns renaming
+            df_adjusted_series_def.rename(columns=dic_names_column, inplace=True)
+        
+        else:
+            
+            # Rename column names
+            for l, y in enumerate(range(start_year, stop_year+1)):
+                dic_names_column[l] = y
 
-        # df_industry_heat_def = i.correct_industry_heat_def(df_industry_heat_def, df_electricity_s_d_def)
-        # df_industry_heat_shares_def = i.correct_industry_heat_shares(df_industry_heat_shares_def, df_industry_heat_def)
+            # Adjusted series columns renaming
+            df_adjusted_series_def.rename(columns=dic_names_column, inplace=True)
+                
 
 
-    
+        # /////////////////////////////////////////////////
+        # ------Create Figures Adjusted Series-------------
+        # /////////////////////////////////////////////////
+        
+        df_figures, df_figures_shares = a_s.create_figures(df_adjusted_series_def)     
+        
+        
         # ////////////////////////////////
         # -------------Export-------------
         # ////////////////////////////////  
@@ -487,6 +524,16 @@ if __name__ == "__main__":
                            df_agri_shares_def,
                            df_agri_heat_def,
                            df_agri_heat_shares_def)
+            
+
+        # /////////////////////////////////////////////////
+        # -------Build Adjusted Series and Pojection-------
+        # /////////////////////////////////////////////////            
+            
+            a_s.create_excel(country_name, 
+                             country_code, 
+                             df_figures,
+                             df_figures_shares)
 
         #break
 
