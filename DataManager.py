@@ -43,7 +43,7 @@ class DataManager:
 
         except:
             print(f"No energy balance files found for {country}.")
-            exit()
+            # exit()
 
         for column in df.columns:
             df[column] = df[column].apply(self.change_dtype)

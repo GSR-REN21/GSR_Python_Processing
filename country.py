@@ -5,6 +5,9 @@
 import requests
 import wbgapi as wb
 import numpy as np
+import pandas as pd
+import sys
+import os
 
 #////////////////////////////////
 #----OECD Countries Dataset -----
@@ -25,6 +28,23 @@ class Country:
         
         # Endpoint selection
         self.endpoint = 'http://api.worldbank.org/v2/country'
+        self.path = os.path.dirname(os.path.realpath(__file__))
+        
+        
+    #///////////////////////////////////////////////
+    #---------Read Regional Classification----------
+    #///////////////////////////////////////////////
+    
+    
+    def read_regional_classification(self):            
+        try:
+            df_regional_classification = pd.read_excel(self.path + "\\IEA_2021_WEB_csv\\Additional_Data\\REN21_Country_Regional_Classifications.xlsx", header = 1)
+        except:
+            print("Error reading Country Regional Classification, the file is open or doesn't exist")
+            print("Exit")
+            sys.exit()
+        return df_regional_classification
+
     
     
     #////////////////////////////////
