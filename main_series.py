@@ -27,6 +27,7 @@ from Industry import Industry
 from CreateRenewableElectrictyHeat import CreateRenewableElectrictyHeat
 from Agriculture import Agriculture
 from Projection_n_1 import Projection
+from Regional import Regional
 import pandas as pd
 
 
@@ -66,6 +67,7 @@ if __name__ == "__main__":
     i = Industry()
     a = Agriculture()
     p_n = Projection()
+    r = Regional()
     
     
     # Read country regional classification
@@ -79,20 +81,10 @@ if __name__ == "__main__":
         l_countries_to_calculate = list(df_countries_region["ISO3"])
     else:
         l_countries_to_calculate = [country_code]
-    
-    
-    # G20 = ["ARG", "AUS", "BRA", "CAN", "CHN", "FRA", "DEU", "IND", "IDN", "ITA", "JPN", "KOR", "MEX",
-    #         "RUS", "SAU", "ZAF", "TUR", "USA", "GBR", "EUN"]
+        
 
-    # EUN = ["AUT", "BEL", "CYP", "BGR", "HRV", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC",
-    #         "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"]
 
-    # full_list = pd.read_csv("IEA_2021_WEB_csv/GSR2022_ISO3 codes.csv")["ISO3"].tolist()
-    # full_list = [country_code]
-    
-    
-
-    for code in l_countries_to_calculate:
+    for country_count, code in enumerate(l_countries_to_calculate):
         
         try:            
             country_code = code
@@ -543,8 +535,106 @@ if __name__ == "__main__":
                                      country_code, 
                                      df_figures,
                                      df_figures_shares)
-    
-    
+                    
+                    
+            # /////////////////////////////////////////////////
+            # ------------ Create Regional Summary ------------
+            # /////////////////////////////////////////////////
+            
+            if calculate_region:
+                
+                # Economy data
+                if country_count == 1:
+                    # Define dataframes to store regional results
+                    df_regional_econo = df_econo_para_def.copy()
+                else:
+                    df_regional_econo = df_regional_econo + df_econo_para_def.copy()
+                    
+                    
+                # Energy data
+                if country_count == 1:
+                    # Define dataframes to store regional results
+                    df_regional_energy = df_tfec_def.copy()
+                else:
+                    df_regional_energy = df_regional_energy + df_tfec_def.copy()
+                # Select necessary raws
+                l_raws = ["TFEC (TJ)",
+                          "TFEC (TJ) - Fossil",
+                          "TFEC (TJ) - Nuclear",
+                          "TFEC (TJ) - Traditional Biomass",
+                          "TFEC (TJ) - Modern Renewables"]
+                df_regional_energy = df_regional_energy.loc[l_raws].copy()
+                
+                
+                # Power data
+                if country_count == 1:
+                    # Define dataframes to store regional results
+                    df_regional_power = df_elec_consump_def.copy()
+                else:
+                    df_regional_power = df_regional_power + df_elec_consump_def.copy()
+                    
+                    
+                # Heat data
+                if country_count == 1:
+                    # Define dataframes to store regional results
+                    df_regional_heat = df_heat_consump_def.copy()
+                else:
+                    df_regional_heat = df_regional_heat + df_heat_consump_def.copy()
+                # Select necessary raws
+                l_raws = ["TFEC (TJ) - Heat",
+                          "TFEC (TJ) - Heat - Fossil fuels",
+                          "TFEC (TJ) - Heat - Electricity",
+                          "TFEC (TJ) - Heat - Renewable",
+                          "TFEC (TJ) - Heat - Electricity - Renewable",
+                          "TFEC (TJ) - Heat - Electricity - Non-renewable",
+                          "TFEC (TJ) - Heat - Traditional Biomass"]                
+                df_regional_heat = df_regional_heat.loc[l_raws].copy()
+                
+                
+                # Buildings data
+                if country_count == 1:
+                    # Define dataframes to store regional results
+                    df_regional_buildings = df_build_consump_def.copy()
+                else:
+                    df_regional_buildings = df_regional_buildings + df_build_consump_def.copy()
+
+                    
+                # Industry data
+                if country_count == 1:
+                    # Define dataframes to store regional results
+                    df_regional_industry = df_industry_consump_def.copy()
+                else:
+                    df_regional_industry = df_regional_industry + df_industry_consump_def.copy()
+                    
+                    
+                # Agriculture data
+                if country_count == 1:
+                    # Define dataframes to store regional results
+                    df_regional_agri = df_agri_consump_def.copy()
+                else:
+                    df_regional_agri = df_regional_agri + df_agri_consump_def.copy()
+                    
+
+                # Tansport data
+                if country_count == 1:
+                    # Define dataframes to store regional results
+                    df_regional_transport = df_transp_consump_def.copy()
+                else:
+                    df_regional_transport = df_regional_transport + df_transp_consump_def.copy()
+                    
+                    
+                # Export
+                r.create_excel(region_to_calculate, 
+                               df_regional_econo, 
+                               df_regional_energy, 
+                               df_regional_power,
+                               df_regional_heat,
+                               df_regional_buildings,
+                               df_regional_industry,
+                               df_regional_agri,
+                               df_regional_transport)                              
+                
+            
         except:
             country_code = code
             # Get country name
