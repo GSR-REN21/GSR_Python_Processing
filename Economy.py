@@ -159,12 +159,12 @@ class Economy:
         country_code = country_code.lower()
         
         # Create Directory
-        if not os.path.exists(self.path + "\\Results\\" + f"{country_name}"):
-            os.makedirs(self.path + "\\Results\\" + f"{country_name}")
+        if not os.path.exists(self.path + "\\Results\\Country_Results\\" + f"{country_name}"):
+            os.makedirs(self.path + "\\Results\\Country_Results\\" + f"{country_name}")
      
         
         # Build the excel writter. Needed for styling
-        writer = pd.ExcelWriter(self.path + "\\Results\\" + f"{country_name}"+ "\\" + f"GSR_Economy_{yearNow}_{country_code}.xlsx", engine='xlsxwriter') 
+        writer = pd.ExcelWriter(self.path + "\\Results\\Country_Results\\" + f"{country_name}"+ "\\" + f"GSR_Economy_{yearNow}_{country_code}.xlsx", engine='xlsxwriter') 
         
         workbook = writer.book
         font = 'Trebuchet MS'

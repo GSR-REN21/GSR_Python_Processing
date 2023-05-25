@@ -35,12 +35,12 @@ class Regional:
             
         
         # Create Directory
-        if not os.path.exists(self.path + "\\Results\\Regional Results"):
-            os.makedirs(self.path + "\\Results\\Regional Results")
+        if not os.path.exists(self.path + "\\Results\\Region_Results"):
+            os.makedirs(self.path + "\\Results\\Region_Results")
      
         
         # Build the excel writter. Needed for styling
-        writer = pd.ExcelWriter(self.path + "\\Results\\Regional Results\\" + f"GSR_Region_{region_to_calculate}.xlsx", engine='xlsxwriter') 
+        writer = pd.ExcelWriter(self.path + "\\Results\\Region_Results\\" + f"GSR_Region_{region_to_calculate}.xlsx", engine='xlsxwriter') 
         
         workbook = writer.book
         font = 'Trebuchet MS'

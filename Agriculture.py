@@ -250,12 +250,6 @@ class Agriculture:
         return df_heat_agri_shares
 
 
-
-
-
-
-
-
     def create_excel(self, country_name, country_code, df_industry_consump_def, df_industry_shares_def, df_industry_heat_def, df_industry_heat_shares_def):
         
         # Get year
@@ -265,7 +259,7 @@ class Agriculture:
         country_code = country_code.lower()
         
         # Build the excel writter. Needed for styling
-        writer = pd.ExcelWriter(self.path + "\\Results\\" + f"{country_name}"+ "\\" + f"GSR_Agriculture_{yearNow}_{country_code}.xlsx", engine='xlsxwriter')
+        writer = pd.ExcelWriter(self.path + "\\Results\\Country_Results\\" + f"{country_name}"+ "\\" + f"GSR_Agriculture_{yearNow}_{country_code}.xlsx", engine='xlsxwriter')
         
         workbook = writer.book
         font = 'Trebuchet MS'

@@ -37,7 +37,7 @@ class DataManager:
 
         try:
             country = country.title()    
-            df = pd.read_csv(self.path + "\\" + country + "\\" + f"IEA_2021_WEB_{year}_{country_code}.csv",
+            df = pd.read_csv(self.path + "\\" + country_code + "\\" + f"IEA_2021_WEB_{year}_{country_code}.csv",
                              index_col=0,
                              skipinitialspace=True)
 

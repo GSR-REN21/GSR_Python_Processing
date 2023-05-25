@@ -138,7 +138,7 @@ class Power:
         
         
         # Build the excel writter. Needed for styling
-        writer = pd.ExcelWriter(self.path + "\\Results\\" + f"{country_name}"+ "\\" + f"GSR_Power_{yearNow}_{country_code}.xlsx", engine='xlsxwriter') 
+        writer = pd.ExcelWriter(self.path + "\\Results\\Country_Results\\" + f"{country_name}"+ "\\" + f"GSR_Power_{yearNow}_{country_code}.xlsx", engine='xlsxwriter') 
         
         workbook = writer.book
         font = 'Trebuchet MS'

@@ -29,6 +29,7 @@ from Agriculture import Agriculture
 from Projection_n_1 import Projection
 from Regional import Regional
 import pandas as pd
+import traceback
 
 
 # ////////////////////////////////
@@ -544,7 +545,7 @@ if __name__ == "__main__":
             if calculate_region:
                 
                 # Economy data
-                if country_count == 1:
+                if country_count == 0:
                     # Define dataframes to store regional results
                     df_regional_econo = df_econo_para_def.copy()
                 else:
@@ -552,7 +553,7 @@ if __name__ == "__main__":
                     
                     
                 # Energy data
-                if country_count == 1:
+                if country_count == 0:
                     # Define dataframes to store regional results
                     df_regional_energy = df_tfec_def.copy()
                 else:
@@ -567,7 +568,7 @@ if __name__ == "__main__":
                 
                 
                 # Power data
-                if country_count == 1:
+                if country_count == 0:
                     # Define dataframes to store regional results
                     df_regional_power = df_elec_consump_def.copy()
                 else:
@@ -575,7 +576,7 @@ if __name__ == "__main__":
                     
                     
                 # Heat data
-                if country_count == 1:
+                if country_count == 0:
                     # Define dataframes to store regional results
                     df_regional_heat = df_heat_consump_def.copy()
                 else:
@@ -592,7 +593,7 @@ if __name__ == "__main__":
                 
                 
                 # Buildings data
-                if country_count == 1:
+                if country_count == 0:
                     # Define dataframes to store regional results
                     df_regional_buildings = df_build_consump_def.copy()
                 else:
@@ -600,7 +601,7 @@ if __name__ == "__main__":
 
                     
                 # Industry data
-                if country_count == 1:
+                if country_count == 0:
                     # Define dataframes to store regional results
                     df_regional_industry = df_industry_consump_def.copy()
                 else:
@@ -608,7 +609,7 @@ if __name__ == "__main__":
                     
                     
                 # Agriculture data
-                if country_count == 1:
+                if country_count == 0:
                     # Define dataframes to store regional results
                     df_regional_agri = df_agri_consump_def.copy()
                 else:
@@ -616,31 +617,34 @@ if __name__ == "__main__":
                     
 
                 # Tansport data
-                if country_count == 1:
+                if country_count == 0:
                     # Define dataframes to store regional results
                     df_regional_transport = df_transp_consump_def.copy()
                 else:
                     df_regional_transport = df_regional_transport + df_transp_consump_def.copy()
                     
-                    
-                # Export
-                r.create_excel(region_to_calculate, 
-                               df_regional_econo, 
-                               df_regional_energy, 
-                               df_regional_power,
-                               df_regional_heat,
-                               df_regional_buildings,
-                               df_regional_industry,
-                               df_regional_agri,
-                               df_regional_transport)                              
-                
-            
-        except:
+        
+        except Exception:
+            traceback.print_exc()
             country_code = code
             # Get country name
             country_name = c.get_country_data(country_code, start_year)
             country_name = country_name['Name'].capitalize()
             print(f"Insufficient data to calculate for {country_name}")
+            
+    
+    # Export Regional Results
+    if calculate_region:
+        # Export
+        r.create_excel(region_to_calculate, 
+                       df_regional_econo, 
+                       df_regional_energy, 
+                       df_regional_power,
+                       df_regional_heat,
+                       df_regional_buildings,
+                       df_regional_industry,
+                       df_regional_agri,
+                       df_regional_transport)
     
     
     

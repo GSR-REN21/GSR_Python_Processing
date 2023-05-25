@@ -321,7 +321,7 @@ class Industry:
         country_code = country_code.lower()
         
         # Build the excel writter. Needed for styling
-        writer = pd.ExcelWriter(self.path + "\\Results\\" + f"{country_name}"+ "\\" + f"GSR_Industry_{yearNow}_{country_code}.xlsx", engine='xlsxwriter') 
+        writer = pd.ExcelWriter(self.path + "\\Results\\Country_Results\\" + f"{country_name}"+ "\\" + f"GSR_Industry_{yearNow}_{country_code}.xlsx", engine='xlsxwriter') 
         
         workbook = writer.book
         font = 'Trebuchet MS'

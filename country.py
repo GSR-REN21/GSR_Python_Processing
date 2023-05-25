@@ -113,15 +113,6 @@ class Country:
         else:
             return False
         
-        
-        
-         
-
-# if __name__ == "__main__":
-#     Obj = Country()
-#     h = Obj.get_country_data('DEU',2020)
-#     print (h)
-
 
 
 
