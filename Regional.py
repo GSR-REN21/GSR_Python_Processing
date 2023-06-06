@@ -31,7 +31,7 @@ class Regional:
             
     
     # def create_excel(self, region_to_calculate, df_regional_econo, df_regional_energy, df_tfec_modern_renew_def, df_shares_def, df_share_tfec_modern_renew, df_electricity_s_d_def, df_transport_s_d_def, df_heat_s_d_def, df_tfec_end_use_def, df_share_end_use_def, df_share_renew_end_use_def):
-    def create_excel(self, region_to_calculate, df_regional_econo, df_regional_energy, df_regional_power, df_regional_heat, df_regional_buildings, df_regional_industry, df_regional_agri, df_regional_transport):
+    def create_excel(self, region_to_calculate, region_to_select_from, df_regional_econo, df_regional_energy, df_regional_power, df_regional_heat, df_regional_buildings, df_regional_industry, df_regional_agri, df_regional_transport, df_incomplete_countries):
             
         
         # Create Directory
@@ -40,11 +40,23 @@ class Regional:
      
         
         # Build the excel writter. Needed for styling
-        writer = pd.ExcelWriter(self.path + "\\Results\\Region_Results\\" + f"GSR_Region_{region_to_calculate}.xlsx", engine='xlsxwriter') 
+        if region_to_calculate == 1:
+            name_file = region_to_select_from
+        else:
+            name_file = region_to_calculate
+            
+        writer = pd.ExcelWriter(self.path + "\\Results\\Region_Results\\" + f"GSR_Region_{name_file}.xlsx", engine='xlsxwriter') 
         
         workbook = writer.book
         font = 'Trebuchet MS'
-        sheet_name = region_to_calculate
+        
+        if region_to_calculate == 1:
+            sheet_name = region_to_select_from
+        else:
+            sheet_name = region_to_calculate
+            
+        
+        
         column_offset = 0
         row_offset = 0
         worksheet = workbook.add_worksheet(sheet_name)
@@ -331,6 +343,34 @@ class Regional:
                                      row_offset,
                                      {'type': 'no_blanks','format': workbook.add_format(regional_format)})
         
+        
+        
+        # Writting subtitle countries with incomplete WB data
+        space_section = 2
+        sub_title_9 = "Countries with incomplete World Bank data"
+        row_wb = row_trans + space_title_df + (row_df_trans + 1) + space_section #+1 df header
+        worksheet.write(row_wb, column_offset, sub_title_9, workbook.add_format(sub_title_format))
+        
+        
+        # Writting df wb
+        space_sub_title_df = 2
+        df_incomplete_countries.to_excel(writer, sheet_name, startrow= row_wb + space_sub_title_df,startcol=column_offset, index=True, header=True)
+        worksheet.write(row_wb + space_sub_title_df, column_offset, "", workbook.add_format(empty_format))
+        row_df_wb = df_incomplete_countries.shape[0]
+        column_df_wb = df_incomplete_countries.shape[1]
+        
+        
+        worksheet.conditional_format(row_wb + 1 + space_sub_title_df,
+                                     row_offset + 1,
+                                     row_wb + space_sub_title_df + row_df_wb - 1,
+                                     row_offset + 1 + column_df_wb,
+                                     {'type': 'no_blanks','format': workbook.add_format(number_format)})   
+        
+        worksheet.conditional_format(row_wb + space_sub_title_df + row_df_wb,
+                                     row_offset + 1,
+                                     row_wb + space_sub_title_df + row_df_wb,
+                                     row_offset + 1 + column_df_wb,
+                                     {'type': 'no_blanks','format': workbook.add_format(number_format)})   
         
         
         # Columns width

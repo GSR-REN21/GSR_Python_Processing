@@ -25,9 +25,56 @@ class DataManager:
     # Initialize with the current path
     def __init__(self):
 
-        TARGET_PATH = os.path.dirname(
-            os.path.realpath(__file__)) + "\\IEA_2021_WEB_csv\\Data"
+        TARGET_PATH = os.path.dirname(os.path.realpath(__file__)) + "\\IEA_2021_WEB_csv\\Data"
         self.path = TARGET_PATH
+        self.path_gui = "C:\\Users\\NicolasAchury\\Documents\\GitHub\\GSR_Python_Processing\\GSR tool.xlsm"
+        
+        
+    
+    # ////////////////////////////////
+    # -----Read input parameters------
+    # ////////////////////////////////
+    
+    def read_input_parameters(self):
+        
+        # Read input parameters
+        try:
+            sh = "Input_Parameters"
+            df_input_parameters = pd.read_excel(self.path_gui, sheet_name = sh)
+            # Remove unwanted data
+            df_input_parameters.drop(df_input_parameters.columns[0], axis=1, inplace=True)
+            df_input_parameters.dropna(inplace=True)
+            
+            return df_input_parameters
+            
+        except:
+            print("Input Parameters excel file does not exist or is open")
+            exit()
+            
+            
+    # ////////////////////////////////
+    # -----Read input parameters------
+    # ////////////////////////////////
+            
+    def read_regional_clasification(self):
+        
+        # Read input parameters
+        try:
+            sh = "Regional_Data"
+            df_regional_clasi = pd.read_excel(self.path_gui, sheet_name = sh)
+            # Remove unwanted data
+            df_regional_clasi.drop(df_regional_clasi.index[0], axis=0, inplace=True)
+            df_regional_clasi.columns = df_regional_clasi.loc[1]
+            df_regional_clasi.drop(df_regional_clasi.index[0], axis=0, inplace=True)
+            df_regional_clasi.reset_index(drop=True, inplace=True)
+            return df_regional_clasi
+            
+        except:
+            print("Input Parameters excel file does not exist or is open")
+            exit()        
+            
+            
+    
 
     # ////////////////////////////////
     # ---Read CSV and Correct type----

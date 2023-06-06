@@ -28,7 +28,9 @@ from CreateRenewableElectrictyHeat import CreateRenewableElectrictyHeat
 from Agriculture import Agriculture
 from Projection_n_1 import Projection
 from Regional import Regional
+from Check_Full_Data_WorldBank import Check_Full_Data_WorldBank
 import pandas as pd
+import numpy as np
 import traceback
 
 
@@ -38,15 +40,15 @@ import traceback
 
 if __name__ == "__main__":
 
-    start_year = 2009
-    stop_year = 2020
-    calculate_region = True
-    create_projection = False
-    want_to_export = True
+    # start_year = 2009
+    # stop_year = 2020
+    # calculate_region = True
+    # create_projection = False
+    # want_to_export = True
     nonOECD_name = "nonOECD"
-    region_to_calculate = "South America"
-    region_to_select_from = "Region 1"
-    country_code = "COL"
+    # region_to_calculate = "South America"
+    # region_to_select_from = "Region 1"
+    # country_code = "COL"
     
     
     # Import classes
@@ -69,22 +71,89 @@ if __name__ == "__main__":
     a = Agriculture()
     p_n = Projection()
     r = Regional()
+    WB = Check_Full_Data_WorldBank()
+            
+        
+    # Dataframe for incomplete WB data
+    df_incomplete_countries = pd.DataFrame(columns=["Country"])
     
     
-    # Read country regional classification
-    df_regional_classification = c.read_regional_classification()
     
-    # Calculate either by region or country
+    # ////////////////////////////////////////////////////////////////////////
+    # Read input parameters    
+    # //////////////////////////////////////////////////////////////////////// 
+    
+    
+    df_input_parameters = d.read_input_parameters()
+    # Setting parameters
+    # Years
+    start_year = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Start Year"][df_input_parameters.columns[1]].values[0]
+    start_year = int(start_year)
+    stop_year = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="End Year"][df_input_parameters.columns[1]].values[0]
+    stop_year = int(stop_year)
+    
+    # Export
+    want_to_export = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Export"][df_input_parameters.columns[1]].values[0]
+    
+    # Calculate region
+    calculate_region = False
+    create_projection = False
+    projection_year = np.nan
+    
+    
+    space_granularity = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Spatial granularity"][df_input_parameters.columns[1]].values[0]
+    if space_granularity != "Country-level":
+        # Calculate region
+        calculate_region = True
+        
+        if space_granularity in ["G7", "G20", "EU"]:
+            region_to_calculate = 1
+            region_to_select_from = space_granularity
+        
+        else:
+        
+            region_to_calculate = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Region selection"][df_input_parameters.columns[1]].values[0]
+            region_to_select_from = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Region type"][df_input_parameters.columns[1]].values[0]
+        
+    else:
+        country_code = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Country code"][df_input_parameters.columns[1]].values[0]
+        if country_code == "WLD":
+            create_projection = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Create projection"][df_input_parameters.columns[1]].values[0]
+            projection_year = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Projection year"][df_input_parameters.columns[1]].values[0]
+            
+    
+    # ////////////////////////////////////////////////////////////////////////
+    # Read regional classification   
+    # //////////////////////////////////////////////////////////////////////// 
+    
+    df_regional_clasi = d.read_regional_clasification()
+    
     if calculate_region:
-        # Filter regional classification according to the selectec region
-        index = df_regional_classification["Region 1"] == region_to_calculate
-        df_countries_region = df_regional_classification[index].copy()
-        l_countries_to_calculate = list(df_countries_region["ISO3"])
+        
+        if region_to_select_from not in ["G7", "G20", "EU"]:
+        
+            # Filter regional classification according to the selected region
+            index = df_regional_clasi[region_to_select_from] == region_to_calculate
+            df_regional_clasi_t = df_regional_clasi[index].copy()
+            l_countries_to_calculate = list(df_regional_clasi_t["ISO3"])
+            
+        else:
+            
+            # Filter regional classification according to the selected region
+            index = df_regional_clasi[region_to_select_from] == 1
+            df_regional_clasi_t = df_regional_clasi[index].copy()
+            l_countries_to_calculate = list(df_regional_clasi_t["ISO3"])
+            
+            
     else:
         l_countries_to_calculate = [country_code]
+    
+    
+    # ////////////////////////////////////////////////////////////////////////
+    # Run calculation
+    # ////////////////////////////////////////////////////////////////////////     
         
-
-
+            
     for country_count, code in enumerate(l_countries_to_calculate):
         
         try:            
@@ -440,7 +509,7 @@ if __name__ == "__main__":
                 print(f"Creating {country_name.title()}")
     
     
-                # ////////////////////////////////
+            # ////////////////////////////////
             # ---------Build Economy----------
             # ////////////////////////////////  
                     
@@ -544,6 +613,9 @@ if __name__ == "__main__":
             
             if calculate_region:
                 
+                # Add empty countries
+                df_incomplete_countries = WB.check_full_data(country_name, df_econo_para_def, df_incomplete_countries)
+                
                 # Economy data
                 if country_count == 0:
                     # Define dataframes to store regional results
@@ -635,8 +707,14 @@ if __name__ == "__main__":
     
     # Export Regional Results
     if calculate_region:
+        
+        # Adjust countries with incomplete WB data
+        df_incomplete_countries.reset_index(drop=True,inplace=True)
+        df_incomplete_countries.index = df_incomplete_countries.index + 1
+        
         # Export
-        r.create_excel(region_to_calculate, 
+        r.create_excel(region_to_calculate,
+                       region_to_select_from,
                        df_regional_econo, 
                        df_regional_energy, 
                        df_regional_power,
@@ -644,7 +722,8 @@ if __name__ == "__main__":
                        df_regional_buildings,
                        df_regional_industry,
                        df_regional_agri,
-                       df_regional_transport)
+                       df_regional_transport,
+                       df_incomplete_countries)
     
     
     
