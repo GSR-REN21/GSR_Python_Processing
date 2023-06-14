@@ -187,7 +187,7 @@ if __name__ == "__main__":
     print(f"Spatial granularity               : {space_granularity}")
     
     if space_granularity == "Country-level":
-        print(f"Country to calculate               : {country_code}")
+        print(f"Country to calculate              : {country_code}")
     elif space_granularity == "Regional-level":
         print(f"Region to calculate               : {region_to_calculate}")
     elif space_granularity == "Continent-level":
