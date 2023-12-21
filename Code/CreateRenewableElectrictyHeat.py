@@ -21,26 +21,27 @@ class CreateRenewableElectrictyHeat:
         self.share_elec_heat = 0.042      
         
         
-        if int(stop_year) not in df_elec_heat_country.columns:
-            print("You need to provide data for electricity used for heat at least for the ending year of analysis.")
-            sys.exit()
-        else:
-            df = df_elec_heat_country[df_elec_heat_country["Country"] == self.country].copy()
-            df.reset_index(drop=True, inplace=True)
-            
         
         if self.country == "World":
             renew_elec_heat_build = np.inf
         else:
             
+            if int(stop_year) not in df_elec_heat_country.columns:
+                print("You need to provide data for electricity used for heat at least for the ending year of analysis.")
+                sys.exit()
+            else:
+                df = df_elec_heat_country[df_elec_heat_country["Country"] == self.country].copy()
+                df.reset_index(drop=True, inplace=True)
+                
             if df.shape[0]==0:
                 elec_heat = ((11.8/100)*(df_data["Heat"]["Residential"] + df_data["Heat"]["Commercial and public services"]))/1000 # This value should be in PJ
                 renew_elec_heat_build = elec_heat*self.share_renew_elec
                 # print(f"No information for Electricty for Heat for {self.country} - Calculation following with methodology")
             else:
                 renew_elec_heat_build = df.iloc[0][stop_year]*self.share_renew_elec
-                
-                
+            
+        
+        
         l = [renew_elec_heat_build]
         n_years = self.stop_year - self.start_year
         for i in range (1, n_years +1):

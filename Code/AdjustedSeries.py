@@ -332,8 +332,8 @@ class AdjustedSeries():
         worksheet.set_column(column_offset + 1,num_columns_excel,12) # width of the remaining columns
         
         
-        # Save excel file
-        writer.save()
+        # Save excel file        
+        writer.close()
         workbook.close()
                 
         

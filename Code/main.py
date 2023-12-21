@@ -191,10 +191,10 @@ if __name__ == "__main__":
     elif space_granularity == "Regional-level":
         print(f"Region to calculate               : {region_to_calculate}")
     elif space_granularity == "Continent-level":
-        print(f"Continent to calculate             : {region_to_calculate}")
+        print(f"Continent to calculate            : {region_to_calculate}")
     elif space_granularity == "World":
-        print(f"Region to calculate                : World")
-        print(f"Create projection                  : {create_projection}")
+        print(f"Region to calculate               : World")
+        print(f"Create projection                 : {create_projection}")
     else: 
         print(f"Economic block to calculate        : {region_to_select_from}")
     
