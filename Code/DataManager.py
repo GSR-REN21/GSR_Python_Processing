@@ -44,6 +44,9 @@ class DataManager:
             df_input_parameters = pd.read_excel(self.path_gui, sheet_name = sh)
             # Remove unwanted data
             df_input_parameters.drop(df_input_parameters.columns[0], axis=1, inplace=True)
+            # Select always the columns with data
+            df_input_parameters = df_input_parameters[df_input_parameters.columns[0:2]]
+            # Drop remaining nans
             df_input_parameters.dropna(inplace=True)
             
             return df_input_parameters

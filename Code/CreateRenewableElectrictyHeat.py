@@ -32,11 +32,14 @@ class CreateRenewableElectrictyHeat:
             else:
                 df = df_elec_heat_country[df_elec_heat_country["Country"] == self.country].copy()
                 df.reset_index(drop=True, inplace=True)
-                
-            if df.shape[0]==0:
+                try:
+                    v_elec_heat_country = df[self.stop_year][0]
+                except:
+                    v_elec_heat_country = np.nan
+            if df.shape[0]==0 or np.isnan(v_elec_heat_country):
                 elec_heat = ((11.8/100)*(df_data["Heat"]["Residential"] + df_data["Heat"]["Commercial and public services"]))/1000 # This value should be in PJ
                 renew_elec_heat_build = elec_heat*self.share_renew_elec
-                # print(f"No information for Electricty for Heat for {self.country} - Calculation following with methodology")
+                print(f"       No Electricity for Heat data - Calculation following methodology")
             else:
                 renew_elec_heat_build = df.iloc[0][stop_year]*self.share_renew_elec
             

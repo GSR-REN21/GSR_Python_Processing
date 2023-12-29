@@ -105,26 +105,30 @@ if __name__ == "__main__":
     projection_year = np.nan
     
     
-    space_granularity = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Spatial granularity"][df_input_parameters.columns[1]].values[0]
+    aggrupation = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Aggrupation"][df_input_parameters.columns[1]].values[0]
     
-    if space_granularity not in ["Country-level", "World"]:
+    if aggrupation not in ["Country-level", "World"]:
         # Calculate region
         calculate_region = True
         
-        if space_granularity in ["G7", "G20", "EU"]:
+        if aggrupation in ["G7", "G20", "EU"]:
             region_to_calculate = 1
-            region_to_select_from = space_granularity
+            region_to_select_from = aggrupation
             
-        elif space_granularity == "Continent-level":
+        elif aggrupation == "Continent-level":
             region_to_calculate = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Continent name"][df_input_parameters.columns[1]].values[0]
             region_to_select_from = "Continent"
+            
+        elif aggrupation == "Batch Run":
+            region_to_calculate = True
+            region_to_select_from = "Batch_Run"
         
         else:
             region_to_calculate = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Region selection"][df_input_parameters.columns[1]].values[0]
             region_to_select_from = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Region type"][df_input_parameters.columns[1]].values[0]
         
     else:
-        if space_granularity == "World":
+        if aggrupation == "World":
             country_code = "WLD"
             create_projection = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Create projection"][df_input_parameters.columns[1]].values[0]
             projection_year = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Projection year"][df_input_parameters.columns[1]].values[0]
@@ -184,19 +188,21 @@ if __name__ == "__main__":
     
     print(f"Start year                        : {start_year}")
     print(f"End Year                          : {stop_year}")
-    print(f"Spatial granularity               : {space_granularity}")
+    print(f"Aggrupation                       : {aggrupation}")
     
-    if space_granularity == "Country-level":
+    if aggrupation == "Country-level":
         print(f"Country to calculate              : {country_code}")
-    elif space_granularity == "Regional-level":
+    elif aggrupation == "Regional-level":
         print(f"Region to calculate               : {region_to_calculate}")
-    elif space_granularity == "Continent-level":
+    elif aggrupation == "Continent-level":
         print(f"Continent to calculate            : {region_to_calculate}")
-    elif space_granularity == "World":
+    elif aggrupation == "World":
         print(f"Region to calculate               : World")
         print(f"Create projection                 : {create_projection}")
+    elif aggrupation == "Batch Run":
+        print(f"Country to calculate              : According to list")
     else: 
-        print(f"Economic block to calculate        : {region_to_select_from}")
+        print(f"Economic block to calculate       : {region_to_select_from}")
     
     print(f"Export results                    : {want_to_export}")
         
@@ -275,7 +281,7 @@ if __name__ == "__main__":
             country_name = c.get_country_data(country_code, start_year)
             country_name = country_name['Name'].lower()
             
-            print(f"{country_name.title()}")
+            print(f"     - {country_name.title()}")
             
             
             # ////////////////////////////////////////////////////////////////////////////////////////
@@ -565,8 +571,6 @@ if __name__ == "__main__":
             # ////////////////////////////////  
         
             if want_to_export:
-                
-                print("Exporting country results...")
     
             # ////////////////////////////////
             # ---------Build Economy----------
@@ -765,7 +769,7 @@ if __name__ == "__main__":
             
     
     # Export Regional Results
-    if calculate_region:
+    if calculate_region and aggrupation != "Batch Run":
         
         # Adjust countries with incomplete WB data
         df_incomplete_countries.reset_index(drop=True,inplace=True)
