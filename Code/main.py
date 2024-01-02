@@ -29,6 +29,7 @@ from Agriculture import Agriculture
 from Projection_n_1 import Projection
 from Regional import Regional
 from Check_Full_Data_WorldBank import Check_Full_Data_WorldBank
+from Batch_Summary import Batch_Summary
 import pandas as pd
 import numpy as np
 import traceback
@@ -72,6 +73,7 @@ if __name__ == "__main__":
     a = Agriculture()
     p_n = Projection()
     r = Regional()
+    s = Batch_Summary()
     WB = Check_Full_Data_WorldBank()
             
         
@@ -105,6 +107,7 @@ if __name__ == "__main__":
     projection_year = np.nan
     
     
+    
     aggrupation = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Aggrupation"][df_input_parameters.columns[1]].values[0]
     
     if aggrupation not in ["Country-level", "World"]:
@@ -135,7 +138,17 @@ if __name__ == "__main__":
         else:
             country_code = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Country code"][df_input_parameters.columns[1]].values[0]
 
+
+
+    # ////////////////////////////////////////////////////////////////////////
+    # Read Metrics for Batch Run Summary   
+    # //////////////////////////////////////////////////////////////////////// 
     
+    batch_summary = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Export batch summary"][df_input_parameters.columns[1]].values[0]
+    if batch_summary == True:
+        df_metrics = d.read_metrics()
+
+
     # ////////////////////////////////////////////////////////////////////////
     # Read regional classification   
     # //////////////////////////////////////////////////////////////////////// 
@@ -215,6 +228,9 @@ if __name__ == "__main__":
     
     print("-------------------------------------------")
     print(f"Calculating...")
+       
+    
+    l_country_names = []
 
     for country_count, code in enumerate(l_countries_to_calculate):
         
@@ -280,8 +296,9 @@ if __name__ == "__main__":
             # Get country name
             country_name = c.get_country_data(country_code, start_year)
             country_name = country_name['Name'].lower()
+            l_country_names.append(country_name)
             
-            print(f"     - {country_name.title()}")
+            print(f"   - {country_name.title()}")
             
             
             # ////////////////////////////////////////////////////////////////////////////////////////
@@ -790,6 +807,12 @@ if __name__ == "__main__":
                        df_regional_transport,
                        df_incomplete_countries)
         
+
+    # Export Batch Summary
+    if batch_summary == True and aggrupation == "Batch Run":
+        print("-------------------------------------------")
+        print("Exporting batch summary...")
+        dict_summary_country = s.produce_summary(l_country_names, l_countries_to_calculate, df_metrics, start_year, stop_year)
         
         
     print("-------------------------------------------")
