@@ -228,6 +228,17 @@ if __name__ == "__main__":
     
     print("-------------------------------------------")
     print(f"Calculating...")
+    
+    
+    # l_country_names = ["argentina", "australia", "austria", "belgium"]
+    # # Export Batch Summary
+    # if batch_summary == True and aggrupation == "Batch Run":
+    #     print("-------------------------------------------")
+    #     print("Exporting batch summary...")
+    #     dict_summary_country = s.produce_summary(l_country_names, l_countries_to_calculate, df_metrics, start_year, stop_year)
+        
+       
+        
        
     
     l_country_names = []
@@ -812,8 +823,8 @@ if __name__ == "__main__":
     if batch_summary == True and aggrupation == "Batch Run":
         print("-------------------------------------------")
         print("Exporting batch summary...")
-        dict_summary_country = s.produce_summary(l_country_names, l_countries_to_calculate, df_metrics, start_year, stop_year)
-        
+        df_batch_summary = s.produce_summary(l_country_names, l_countries_to_calculate, df_metrics, start_year, stop_year)
+        s.export_summary(df_batch_summary)  
         
     print("-------------------------------------------")
     print(f"Success...")

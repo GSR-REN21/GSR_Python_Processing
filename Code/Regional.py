@@ -69,8 +69,6 @@ class Regional:
         sub_title_format = self.cell_format(font, 16, self.black, self.white, True, None, 'left', False, "general")
         empty_format = self.cell_format(font, 11, None, self.white, False, None, 'left', False, "general")
         number_format = self.cell_format(font, 11, self.black, self.white, False, True, 'left', False, "#,##0")
-        
-        
         regional_format = self.cell_format(font, 11, self.white, self.purple_l, False, True, 'left', False, "general")
         
 
@@ -381,7 +379,6 @@ class Regional:
         
         
         # Save excel file
-        # writer.save()   
         writer.close()
         workbook.close()
         

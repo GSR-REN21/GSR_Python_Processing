@@ -20,6 +20,17 @@ class Batch_Summary:
 
         p = Path(os.path.dirname(os.path.realpath(__file__)))
         self.path = str(p.parent)
+        self.black = '#000000'
+        self.white = '#FFFFFF'        
+        self.blue_d = "#02889E"
+        self.blue_l = "#81CFE1"
+        self.red = "#D14648"
+        self.green = "#01A93E"
+        self.yellow = "#FFBD02"
+        self.grey = "#7F7F7F"
+        self.orange = "#EA7B1A"
+        self.purple = "#64487D"
+        self.purple_l = "#B59FCA"
     
     def produce_summary(self, l_country_names, l_countries_to_calculate, df_metrics, start_year, stop_year):
         
@@ -36,7 +47,7 @@ class Batch_Summary:
         
         # Get year
         now = datetime.now()
-        yearNow = now.year-1
+        yearNow = now.year
         
         # Get output file names
         l_sectors = list(df_metrics_t["Output_sector"].unique()) 
@@ -71,18 +82,82 @@ class Batch_Summary:
                 df_data_per_sector = df_data_per_sector[df_data_per_sector["Metric"].isin(l_metrics_sector)]
                 # Add sector column
                 df_data_per_sector["Sector"] = sector
+                # Add country column
+                df_data_per_sector["Country"] = country_name
                 # Re order
-                df_data_per_sector = df_data_per_sector[['Sector'] + [col for col in df_data_per_sector.columns if col != 'Sector']]
+                df_data_per_sector = df_data_per_sector[["Country"] + ['Sector'] + [col for col in df_data_per_sector.columns if col not in ['Sector', "Country"]]]
                 df_data_per_sector.reset_index(drop=True, inplace=True)
                 # concat results in a single dataframe
                 df_results_country = pd.concat([df_results_country, df_data_per_sector])
                 
             # Store in a dictionary
             dict_summary_country[country_code] = df_results_country
-                
-                
-        return dict_summary_country
+            
+        # Concat all dataframes within the dictionary
+        df_batch_summary = pd.concat(dict_summary_country.values(), ignore_index=True)
+
+        return df_batch_summary
     
-                
+    
+    
+    def export_summary(self, df_batch_summary):
+        
+        # Folder name
+        file_name = datetime.today()
+        file_name = file_name.strftime('%d.%m.%Y_%H.%M')
+
+        # Create Directory
+        if not os.path.exists(self.path + f"\\Results\\Batch_Summary\\{file_name}"):
+            os.makedirs(self.path + f"\\Results\\Batch_Summary\\{file_name}")
+        
+        # Build the excel writter. Needed for styling
+        writer = pd.ExcelWriter(self.path + f"\\Results\\Batch_Summary\\{file_name}\\" + f"GSR_Batch_Summary_{file_name}.xlsx", engine='xlsxwriter')
+        workbook = writer.book
+        font = 'Trebuchet MS'
+        sheet_name = "Batch_Summary"
+        
+        column_offset = 0
+        row_offset = 0
+        worksheet = workbook.add_worksheet(sheet_name)
+        writer.sheets[sheet_name] = worksheet
+        
+        # Defining the formats for specific cells
+        title_format = self.cell_format(font, 28, self.black, self.white, True, None, 'left', False, "general")
+        sub_title_format = self.cell_format(font, 16, self.black, self.white, True, None, 'left', False, "general")
+        empty_format = self.cell_format(font, 11, None, self.white, False, None, 'left', False, "general")
+        number_format = self.cell_format(font, 11, self.black, self.white, False, True, 'left', False, "#,##0")
+        
+        # Writting Title
+        sheet_title = "COUNTRY SUMMARY RESULTS"
+        worksheet.write(row_offset,column_offset, sheet_title, workbook.add_format(title_format))
+        
+        
+        # Writting df summary
+        space_title_df = 2
+        df_batch_summary.to_excel(writer, sheet_name, startrow= row_offset+space_title_df,startcol=column_offset, index=False, header=True)
+        
+        
+        # Save excel file
+        writer.close()
+        workbook.close()
+    
+    
+    
+    def cell_format(self,font, font_size, font_color, bcg_color, bold, border, align, adjust, numformat):
+
+        # Definition of a dictionary with styling parameters.
+        cell_format = {'font_name': font, 
+                        'font_size': font_size,
+                        'font_color': font_color, 
+                        'bg_color': bcg_color,     
+                        'bold': bold,
+                        'border': border,                 
+                        'valign': 'vcenter',       
+                        'align': align,         
+                        'text_wrap': adjust,  
+                        'num_format': numformat}
+        
+        return cell_format
+        
         
         
