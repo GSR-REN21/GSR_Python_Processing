@@ -292,6 +292,7 @@ if __name__ == "__main__":
             df_indi_renew_shares_def = pd.DataFrame()
             df_indi_bioenergy_def = pd.DataFrame()
             df_indi_solar_heat_def = pd.DataFrame()
+            df_indi_geothermal_def = pd.DataFrame()
             df_industry_heat_def = pd.DataFrame()
             df_industry_heat_shares_def = pd.DataFrame()
     
@@ -483,6 +484,7 @@ if __name__ == "__main__":
                 df_indi_renew_elec = i.calculate_individual_renew_electricity(df, df_industry_consumption, df_industry_shares,  y)
                 df_indi_bioenergy = i.calculate_individual_bioenergy_shares(df, df_raw, y)
                 df_indi_solar_heat = i.calculate_individual_solar_heat(df, df_raw, y)
+                df_indi_geothermal = i.calculate_individual_geothermal(df, df_raw, y)
                 df_industry_heat = i.calculate_heat_industry(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y, df_heat_bio)
                 df_industry_heat_shares = i.calculate_heat_industry_shares(df_industry_heat, y)
         
@@ -494,6 +496,7 @@ if __name__ == "__main__":
                 df_indi_renew_elec_def = pd.concat([df_indi_renew_elec_def, df_indi_renew_elec], axis=1, ignore_index = True) 
                 df_indi_bioenergy_def = pd.concat([df_indi_bioenergy_def, df_indi_bioenergy], axis=1, ignore_index = True) 
                 df_indi_solar_heat_def = pd.concat([df_indi_solar_heat_def, df_indi_solar_heat], axis=1, ignore_index = True)  
+                df_indi_geothermal_def = pd.concat([df_indi_geothermal_def, df_indi_geothermal], axis=1, ignore_index = True)  
                 df_industry_heat_def = pd.concat([df_industry_heat_def, df_industry_heat], axis=1, ignore_index=True)
                 df_industry_heat_shares_def = pd.concat([df_industry_heat_shares_def, df_industry_heat_shares], axis=1, ignore_index=True)
     

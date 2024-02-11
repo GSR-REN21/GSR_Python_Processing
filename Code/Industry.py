@@ -482,9 +482,48 @@ class Industry:
         
         return df_indi_solar_heat
         
-        
-        
     
+    
+    def calculate_individual_geothermal(self, df, df_raw, year):
+        
+        # Mining Quarrying
+        geothermal_mining_quarrying = df["Geothermal"]["Mining and quarrying"]
+        # Paper, pulp and printing
+        geothermal_pulp_paper = df["Geothermal"]["Paper, pulp and printing"]
+        # Chemical and petrochemical
+        geothermal_chemical = df["Geothermal"]["Chemical and petrochemical"]
+        # Food and tobacco
+        geothermal_food_tob = df["Geothermal"]["Food and tobacco"]
+        # Iron and steel
+        geothermal_iron_steel = df["Geothermal"]["Iron and steel"]
+        # Non-ferrous metals
+        geothermal_non_ferrous = df["Geothermal"]["Non-ferrous metals"]
+        # Non-metallic minerals
+        geothermal_non_metallic = df["Geothermal"]["Non-metallic minerals"]
+        
+        
+        indi_geothermal = [geothermal_mining_quarrying,
+                           geothermal_pulp_paper,
+                           geothermal_chemical, 
+                           geothermal_food_tob,
+                           geothermal_iron_steel,
+                           geothermal_non_ferrous,
+                           geothermal_non_metallic]
+        
+        indi_geothermal_variables = ['Industry TFEC - Geothermal - Mining and quarrying',
+                                    'Industry TFEC - Geothermal - Paper, pulp and printing',
+                                    'Industry TFEC - Geothermal - Chemical and petrochemical',
+                                    'Industry TFEC - Geothermal - Food and tobacco',
+                                    'Industry TFEC - Geothermal - Iron and steel',
+                                    'Industry TFEC - Geothermal - Non-ferrous metals',
+                                    'Industry TFEC - Geothermal - Non-metallic minerals']
+
+        data = {"Variable": indi_geothermal_variables, year: indi_geothermal}
+        df_indi_geothermal = pd.DataFrame(data)
+        df_indi_geothermal.set_index("Variable", drop=True, inplace=True)  
+        
+        return df_indi_geothermal
+        
     
     def calculate_individual_renew_electricity(self, df, df_industry_consumption, df_industry_shares,  year):
 
