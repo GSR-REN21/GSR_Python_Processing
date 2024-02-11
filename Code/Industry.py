@@ -157,6 +157,7 @@ class Industry:
         df_industry_shares.set_index("Variable", drop=True, inplace=True)  
         
         return df_industry_shares
+        
 
     def calculate_heat_industry (self, df, df_raw, df_adj_series, sector_disconnected_additional_data, year, df_heat_bio):
         
@@ -249,7 +250,42 @@ class Industry:
         return df_heat_industry_shares
     
     
-    
+    def calculate_subsector_tfec(self,df, year):
+
+        # Calculating individual consumptions
+        tfec_mining_quarring = df["Total"]["Mining and quarrying"]
+        tfec_paper_pulp = df["Total"]["Paper, pulp and printing"]
+        tfec_chemical = df["Total"]["Chemical and petrochemical"]
+        tfec_food_tobacco = df["Total"]["Food and tobacco"]
+        tfec_iron_steel = df["Total"]["Iron and steel"]
+        tfec_non_ferrous_metals = df["Total"]["Non-ferrous metals"]
+        tfec_non_metallic_minerals = df["Total"]["Non-metallic minerals"]
+        
+        indi_tfec = [tfec_mining_quarring,
+                     tfec_paper_pulp,
+                     tfec_chemical,
+                     tfec_food_tobacco,
+                     tfec_iron_steel,
+                     tfec_non_ferrous_metals, 
+                     tfec_non_metallic_minerals]
+        
+        indi_tfec_variables = ['Industry TFEC - Mining and quarrying',
+                                'Industry TFEC - Paper, pulp and printing',
+                                'Industry TFEC - Chemical and petrochemical',
+                                'Industry TFEC - Food and tobacco',
+                                'Industry TFEC - Iron and steel',
+                                'Industry TFEC - Non-ferrous metals',
+                                'Industry TFEC - Non-metallic minerals']
+     
+                     
+        data = {"Variable": indi_tfec_variables, year: indi_tfec}
+        df_indi_tfec = pd.DataFrame(data)
+        df_indi_tfec.set_index("Variable", drop=True, inplace=True)  
+        
+        return df_indi_tfec
+        
+        
+        
     def calculate_individual_renew_shares(self, df, df_industry_consumption, df_industry_shares,  year):
         
         
@@ -261,19 +297,24 @@ class Industry:
         share_renew_chemical = (df["Memo: Renewables"]["Chemical and petrochemical"] + (df["Electricity"]["Chemical and petrochemical"]*share_renew_electricity))/df["Total"]["Chemical and petrochemical"]
         share_renew_food_tobacco = (df["Memo: Renewables"]["Food and tobacco"] + (df["Electricity"]["Food and tobacco"]*share_renew_electricity))/df["Total"]["Food and tobacco"]
         share_renew_iron_steel = (df["Memo: Renewables"]["Iron and steel"] + (df["Electricity"]["Iron and steel"]*share_renew_electricity))/df["Total"]["Iron and steel"]
-        
+        share_renew_non_ferrous_metals = (df["Memo: Renewables"]["Non-ferrous metals"] + (df["Electricity"]["Non-ferrous metals"]*share_renew_electricity))/df["Total"]["Non-ferrous metals"]
+        share_renew_non_metallic_minerals = (df["Memo: Renewables"]["Non-metallic minerals"] + (df["Electricity"]["Non-metallic minerals"]*share_renew_electricity))/df["Total"]["Non-metallic minerals"]
         
         indi_renew_shares = [share_renew_mining_quarring,
                              share_renew_paper_pulp,
                              share_renew_chemical,
                              share_renew_food_tobacco,
-                             share_renew_iron_steel]
+                             share_renew_iron_steel,
+                             share_renew_non_ferrous_metals,
+                             share_renew_non_metallic_minerals]
         
         indi_renew_variables = ['Share (%) - Industry TFEC - Renewable - Mining and quarrying',
                                 'Share (%) - Industry TFEC - Renewable - Paper, pulp and printing',
                                 'Share (%) - Industry TFEC - Renewable - Chemical and petrochemical',
                                 'Share (%) - Industry TFEC - Renewable - Food and tobacco',
-                                'Share (%) - Industry TFEC - Renewable - Iron and steel']
+                                'Share (%) - Industry TFEC - Renewable - Iron and steel',
+                                'Share (%) - Industry TFEC - Renewable - Non-ferrous metals',
+                                'Share (%) - Industry TFEC - Renewable - Non-metallic minerals']
      
 
         data = {"Variable": indi_renew_variables, year: indi_renew_shares}
@@ -281,10 +322,212 @@ class Industry:
         df_indi_renew_shares.set_index("Variable", drop=True, inplace=True)  
         
         return df_indi_renew_shares
+    
+    
+    def calculate_individual_bioenergy_shares(self, df, df_raw, year):
+        
+               
+        # Mining Quarrying
+        direct_renew_mining_quarrying = df["Memo: Renewables"]["Mining and quarrying"]
+        direct_geo_mining_quarrying = df["Geothermal"]["Mining and quarrying"]
+        direct_csp_mining_quarrying = df["Solar thermal"]["Mining and quarrying"]
+        
+        bioenergy_mining_quarrying = direct_renew_mining_quarrying - direct_geo_mining_quarrying - direct_csp_mining_quarrying
+        
+        dhc_mining_quarrying = df["Heat"]["Mining and quarrying"]
+        renew_dhc_mining_quarrying = dhc_mining_quarrying * df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
+        
+        bioenergy_mining_quarrying_total = bioenergy_mining_quarrying + renew_dhc_mining_quarrying
+        
+        # Paper pulp
+        direct_renew_paper_pulp = df["Memo: Renewables"]["Paper, pulp and printing"]
+        direct_geo_paper_pulp = df["Geothermal"]["Paper, pulp and printing"]
+        direct_csp_paper_pulp = df["Solar thermal"]["Paper, pulp and printing"]
+        
+        bioenergy_paper_pulp = direct_renew_paper_pulp - direct_geo_paper_pulp - direct_csp_paper_pulp
+        
+        dhc_paper_pulp = df["Heat"]["Paper, pulp and printing"]
+        renew_dhc_paper_pulp = dhc_paper_pulp * df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
+        
+        bioenergy_paper_pulp_total = bioenergy_paper_pulp + renew_dhc_paper_pulp
+        
+        
+        # Chemical and petrochemical
+        direct_renew_chemical = df["Memo: Renewables"]["Chemical and petrochemical"]
+        direct_geo_chemical = df["Geothermal"]["Chemical and petrochemical"]
+        direct_csp_chemical = df["Solar thermal"]["Chemical and petrochemical"]
+        
+        bioenergy_chemical = direct_renew_chemical - direct_geo_chemical - direct_csp_chemical
+        
+        dhc_chemical = df["Heat"]["Chemical and petrochemical"]
+        renew_dhc_chemical = dhc_chemical * df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
+        
+        bioenergy_chemical_total = bioenergy_chemical + renew_dhc_chemical
+        
+        
+        # Food and tobacco
+        direct_renew_food_tob = df["Memo: Renewables"]["Food and tobacco"]
+        direct_geo_food_tob = df["Geothermal"]["Food and tobacco"]
+        direct_csp_food_tob = df["Solar thermal"]["Food and tobacco"]
+        
+        bioenergy_food_tob = direct_renew_food_tob - direct_geo_food_tob - direct_csp_food_tob
+        
+        dhc_food_tob = df["Heat"]["Food and tobacco"]
+        renew_dhc_food_tob = dhc_food_tob * df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
+        
+        bioenergy_food_tob_total = bioenergy_food_tob + renew_dhc_food_tob
+
+
+        # Iron and steel
+        direct_renew_iron_steel = df["Memo: Renewables"]["Iron and steel"]
+        direct_geo_iron_steel = df["Geothermal"]["Iron and steel"]
+        direct_csp_iron_steel = df["Solar thermal"]["Iron and steel"]
+        
+        bioenergy_iron_steel = direct_renew_iron_steel - direct_geo_iron_steel - direct_csp_iron_steel
+        
+        dhc_iron_steel = df["Heat"]["Iron and steel"]
+        renew_dhc_iron_steel = dhc_iron_steel * df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
+        
+        bioenergy_iron_steel_total = bioenergy_iron_steel + renew_dhc_iron_steel
+        
+        
+        # Non-ferrous metals
+        direct_renew_non_ferrous = df["Memo: Renewables"]["Non-ferrous metals"]
+        direct_geo_non_ferrous = df["Geothermal"]["Non-ferrous metals"]
+        direct_csp_non_ferrous = df["Solar thermal"]["Non-ferrous metals"]
+        
+        bioenergy_non_ferrous = direct_renew_non_ferrous - direct_geo_non_ferrous - direct_csp_non_ferrous
+        
+        dhc_non_ferrous = df["Heat"]["Non-ferrous metals"]
+        renew_dhc_non_ferrous = dhc_non_ferrous * df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
+        
+        bioenergy_non_ferrous_total = bioenergy_non_ferrous + renew_dhc_non_ferrous
+        
+        
+        # Non-metallic minerals
+        direct_renew_non_metallic = df["Memo: Renewables"]["Non-metallic minerals"]
+        direct_geo_non_metallic = df["Geothermal"]["Non-metallic minerals"]
+        direct_csp_non_metallic = df["Solar thermal"]["Non-metallic minerals"]
+        
+        bioenergy_non_metallic = direct_renew_non_metallic - direct_geo_non_metallic - direct_csp_non_metallic
+        
+        dhc_non_metallic = df["Heat"]["Non-metallic minerals"]
+        renew_dhc_non_metallic = dhc_non_metallic * df_raw[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
+        
+        bioenergy_non_metallic_total = bioenergy_non_metallic + renew_dhc_non_metallic
+        
+        
+        indi_bioenergy_elec = [bioenergy_mining_quarrying_total,
+                               bioenergy_paper_pulp_total,
+                               bioenergy_chemical_total,
+                               bioenergy_food_tob_total,
+                               bioenergy_iron_steel_total,
+                               bioenergy_non_ferrous_total,
+                               bioenergy_non_metallic_total]
+        
+        
+        indi_bioenergy_variables = ['Industry TFEC - Bioenergy - Mining and quarrying',
+                                    'Industry TFEC - Bioenergy - Paper, pulp and printing',
+                                    'Industry TFEC - Bioenergy - Chemical and petrochemical',
+                                    'Industry TFEC - Bioenergy - Food and tobacco',
+                                    'Industry TFEC - Bioenergy - Iron and steel',
+                                    'Industry TFEC - Bioenergy - Non-ferrous metals',
+                                    'Industry TFEC - Bioenergy - Non-metallic minerals']
+
+        data = {"Variable": indi_bioenergy_variables, year: indi_bioenergy_elec}
+        df_indi_bioenergy = pd.DataFrame(data)
+        df_indi_bioenergy.set_index("Variable", drop=True, inplace=True)  
+        
+        return df_indi_bioenergy
+
+
+
+    def calculate_individual_solar_heat(self, df, df_raw, year):
+        
+        # Mining Quarrying
+        solar_heat_mining_quarrying = df["Solar thermal"]["Mining and quarrying"]
+        # Paper, pulp and printing
+        solar_heat_pulp_paper = df["Solar thermal"]["Paper, pulp and printing"]
+        # Chemical and petrochemical
+        solar_heat_chemical = df["Solar thermal"]["Chemical and petrochemical"]
+        # Food and tobacco
+        solar_heat_food_tob = df["Solar thermal"]["Food and tobacco"]
+        # Iron and steel
+        solar_heat_iron_steel = df["Solar thermal"]["Iron and steel"]
+        # Non-ferrous metals
+        solar_heat_non_ferrous = df["Solar thermal"]["Non-ferrous metals"]
+        # Non-metallic minerals
+        solar_heat_non_metallic = df["Solar thermal"]["Non-metallic minerals"]
+        
+        
+        indi_solar_heat = [solar_heat_mining_quarrying,
+                           solar_heat_pulp_paper,
+                           solar_heat_chemical, 
+                           solar_heat_food_tob,
+                           solar_heat_iron_steel,
+                           solar_heat_non_ferrous,
+                           solar_heat_non_metallic]
+        
+        indi_solar_heat_variables = ['Industry TFEC - Solar Heat - Mining and quarrying',
+                                    'Industry TFEC - Solar Heat - Paper, pulp and printing',
+                                    'Industry TFEC - Solar Heat - Chemical and petrochemical',
+                                    'Industry TFEC - Solar Heat - Food and tobacco',
+                                    'Industry TFEC - Solar Heat - Iron and steel',
+                                    'Industry TFEC - Solar Heat - Non-ferrous metals',
+                                    'Industry TFEC - Solar Heat - Non-metallic minerals']
+
+        data = {"Variable": indi_solar_heat_variables, year: indi_solar_heat}
+        df_indi_solar_heat = pd.DataFrame(data)
+        df_indi_solar_heat.set_index("Variable", drop=True, inplace=True)  
+        
+        return df_indi_solar_heat
+        
+        
+        
+    
+    
+    def calculate_individual_renew_electricity(self, df, df_industry_consumption, df_industry_shares,  year):
+
+        share_renew_electricity = df_industry_shares[year]['Share (%) - Industry TFEC - Electricity - Renewable']
+        
+        # Calculating required individual shares
+        renew_elec_mining_quarrying = (df["Electricity"]["Mining and quarrying"]*share_renew_electricity)
+        renew_elec_paper_pulp = (df["Electricity"]["Paper, pulp and printing"]*share_renew_electricity)
+        renew_elec_chemical = (df["Electricity"]["Chemical and petrochemical"]*share_renew_electricity)
+        renew_elec_food_tobacco = (df["Electricity"]["Food and tobacco"]*share_renew_electricity)
+        renew_elec_iron_steel = (df["Electricity"]["Iron and steel"]*share_renew_electricity)
+        renew_elec_non_ferrous_metals = (df["Electricity"]["Non-ferrous metals"]*share_renew_electricity)
+        renew_elec_non_metallic_minerals = (df["Electricity"]["Non-metallic minerals"]*share_renew_electricity)
+        
+        
+        indi_renew_elec = [renew_elec_mining_quarrying,
+                           renew_elec_paper_pulp,
+                           renew_elec_chemical, 
+                           renew_elec_food_tobacco,
+                           renew_elec_iron_steel,
+                           renew_elec_non_ferrous_metals,
+                           renew_elec_non_metallic_minerals]
+        
+        indi_renew_elec_variables = ['Industry TFEC - Electricity - Renewable - Mining and quarrying',
+                                     'Industry TFEC - Electricity - Renewable - Paper, pulp and printing',
+                                     'Industry TFEC - Electricity - Renewable - Chemical and petrochemical',
+                                     'Industry TFEC - Electricity - Renewable - Food and tobacco',
+                                     'Industry TFEC - Electricity - Renewable - Iron and steel',
+                                     'Industry TFEC - Electricity - Renewable - Non-ferrous metals',
+                                     'Industry TFEC - Electricity - Renewable - Non-metallic minerals']
+                           
+                           
+        data = {"Variable": indi_renew_elec_variables, year: indi_renew_elec}
+        df_indi_renew_elec = pd.DataFrame(data)
+        df_indi_renew_elec.set_index("Variable", drop=True, inplace=True)  
+        
+        return df_indi_renew_elec
+    
+    
         
 
 
-    def create_excel(self, country_name, country_code, df_industry_consump_def, df_industry_shares_def, df_indi_renew_shares_def, df_industry_heat_def, df_industry_heat_shares_def):
+    def create_excel(self, country_name, country_code, df_industry_consump_def, df_industry_shares_def, df_indi_tfec_def, df_indi_renew_elec_def, df_indi_renew_shares_def, df_industry_heat_def, df_industry_heat_shares_def):
         
         # Get year
         now = datetime.now()
@@ -360,6 +603,8 @@ class Industry:
                                      row_offset,
                                      {'type': 'no_blanks','format': workbook.add_format(consumption_format)})   
         
+        
+        
         # Writting sub sub title Shares
         space_sub_section = 2
         sub_sub_title = "Shares (%)"
@@ -389,10 +634,67 @@ class Industry:
                                      {'type': 'no_blanks','format': workbook.add_format(consump_shares_format)})  
         
         
+        
         # Writting sub sub title Shares
         space_sub_section = 2
-        sub_sub_title = "Individual Renewable Shares (%)"
-        row_indi_shares = row_shares + (row_df_industry_shares + 1) + space_sub_section #+1 df header
+        sub_sub_title = "Individual Consumptions (TJ)"
+        row_indi_tfec = row_shares + (row_df_industry_shares + 1) + space_sub_section #+1 df header
+        worksheet.write(row_indi_tfec, column_offset, sub_sub_title, workbook.add_format(sub_sub_title_format))
+        
+        # Writting df individual consumptions 
+        space_sub_title_df = 1
+        df_indi_tfec_def.to_excel(writer, sheet_name, startrow= row_indi_tfec + space_sub_title_df,startcol=column_offset, index=True, header=True)
+        worksheet.write(row_indi_tfec + space_sub_title_df,column_offset, "", workbook.add_format(empty_format))
+        row_df_indi_tfec = df_indi_tfec_def.shape[0]
+        column_df_indi_tfec = df_indi_tfec_def.shape[1]
+        
+        worksheet.conditional_format(row_indi_tfec + 1 + space_sub_title_df,
+                                     row_offset + 1,
+                                     row_indi_tfec + space_sub_title_df + row_df_indi_tfec,
+                                     row_offset + 1 + column_df_indi_tfec,
+                                     {'type': 'no_blanks','format': workbook.add_format(number_format)})   
+        
+        worksheet.conditional_format(row_indi_tfec + 1 + space_sub_title_df,
+                                     row_offset,
+                                     row_indi_tfec + space_sub_title_df + row_df_indi_tfec,
+                                     row_offset,
+                                     {'type': 'no_blanks','format': workbook.add_format(consumption_format)})
+        
+        
+        
+        # Writting sub sub title Shares
+        space_sub_section = 2
+        sub_sub_title = "Individual Renewable Electricity (TJ)"
+        row_indi_renew_elec = row_indi_tfec + (row_df_indi_tfec + 1) + space_sub_section #+1 df header
+        worksheet.write(row_indi_renew_elec, column_offset, sub_sub_title, workbook.add_format(sub_sub_title_format))
+        
+    
+        # Writting df individual renewable shares 
+        space_sub_title_df = 1
+        df_indi_renew_elec_def.to_excel(writer, sheet_name, startrow= row_indi_renew_elec + space_sub_title_df,startcol=column_offset, index=True, header=True)
+        worksheet.write(row_indi_renew_elec + space_sub_title_df,column_offset, "", workbook.add_format(empty_format))
+        row_df_indi_renew_elec = df_indi_renew_elec_def.shape[0]
+        column_df_indi_renew_elec = df_indi_renew_elec_def.shape[1]
+        
+        worksheet.conditional_format(row_indi_renew_elec + 1 + space_sub_title_df,
+                                     row_offset + 1,
+                                     row_indi_renew_elec + space_sub_title_df + row_df_indi_renew_elec,
+                                     row_offset + 1 + column_df_indi_renew_elec,
+                                     {'type': 'no_blanks','format': workbook.add_format(number_format)})   
+        
+        worksheet.conditional_format(row_indi_renew_elec + 1 + space_sub_title_df,
+                                     row_offset,
+                                     row_indi_renew_elec + space_sub_title_df + row_df_indi_renew_elec,
+                                     row_offset,
+                                     {'type': 'no_blanks','format': workbook.add_format(consump_indi_renew_shares_format)})  
+        
+        
+        
+        
+        # Writting sub sub title Shares
+        space_sub_section = 2
+        sub_sub_title = "Individual Renewable Energy Shares (%)"
+        row_indi_shares = row_indi_renew_elec + (row_df_indi_renew_elec + 1) + space_sub_section #+1 df header
         worksheet.write(row_indi_shares, column_offset, sub_sub_title, workbook.add_format(sub_sub_title_format))
         
     
@@ -402,8 +704,6 @@ class Industry:
         worksheet.write(row_indi_shares + space_sub_title_df,column_offset, "", workbook.add_format(empty_format))
         row_df_indi_renew_shares = df_indi_renew_shares_def.shape[0]
         column_df_indi_renew_shares = df_indi_renew_shares_def.shape[1]
-        
-        
         
         worksheet.conditional_format(row_indi_shares + 1 + space_sub_title_df,
                                      row_offset + 1,
