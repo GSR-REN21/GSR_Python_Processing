@@ -566,7 +566,7 @@ class Industry:
         
 
 
-    def create_excel(self, country_name, country_code, df_industry_consump_def, df_industry_shares_def, df_indi_tfec_def, df_indi_renew_elec_def, df_indi_renew_shares_def, df_industry_heat_def, df_industry_heat_shares_def):
+    def create_excel(self, country_name, country_code, df_industry_consump_def, df_industry_shares_def, df_indi_tfec_def, df_indi_renew_elec_def, df_indi_renew_shares_def, df_indi_bioenergy_def, df_indi_solar_heat_def, df_indi_geothermal_def, df_industry_heat_def, df_industry_heat_shares_def):
         
         # Get year
         now = datetime.now()
@@ -757,15 +757,97 @@ class Industry:
                                      {'type': 'no_blanks','format': workbook.add_format(consump_indi_renew_shares_format)})  
         
         
+    
+        # Writting sub sub title Shares
+        space_sub_section = 2
+        sub_sub_title = "Individual Bioenergy (TJ)"
+        row_indi_bio = row_indi_shares + (row_df_indi_renew_shares + 1) + space_sub_section #+1 df header
+        worksheet.write(row_indi_bio, column_offset, sub_sub_title, workbook.add_format(sub_sub_title_format))
+        
+        # Writting df individual renewable shares 
+        space_sub_title_df = 1
+        df_indi_bioenergy_def.to_excel(writer, sheet_name, startrow= row_indi_bio + space_sub_title_df,startcol=column_offset, index=True, header=True)
+        worksheet.write(row_indi_bio + space_sub_title_df,column_offset, "", workbook.add_format(empty_format))
+        row_df_indi_bio = df_indi_bioenergy_def.shape[0]
+        column_df_indi_bio = df_indi_bioenergy_def.shape[1]
         
         
+        worksheet.conditional_format(row_indi_bio + 1 + space_sub_title_df,
+                                     row_offset + 1,
+                                     row_indi_bio + space_sub_title_df + row_df_indi_bio,
+                                     row_offset + 1 + column_df_indi_bio,
+                                     {'type': 'no_blanks','format': workbook.add_format(number_format)})   
+        
+        worksheet.conditional_format(row_indi_bio + 1 + space_sub_title_df,
+                                     row_offset,
+                                     row_indi_bio + space_sub_title_df + row_df_indi_bio,
+                                     row_offset,
+                                     {'type': 'no_blanks','format': workbook.add_format(consump_indi_renew_shares_format)})  
+        
+        
+        
+        # Writting sub sub title Shares
+        space_sub_section = 2
+        sub_sub_title = "Individual Solar Heat (TJ)"
+        row_indi_solar_heat = row_indi_bio + (row_df_indi_bio + 1) + space_sub_section #+1 df header
+        worksheet.write(row_indi_solar_heat, column_offset, sub_sub_title, workbook.add_format(sub_sub_title_format))
+        
+        
+        # Writting df individual renewable shares 
+        space_sub_title_df = 1
+        df_indi_solar_heat_def.to_excel(writer, sheet_name, startrow= row_indi_solar_heat + space_sub_title_df,startcol=column_offset, index=True, header=True)
+        worksheet.write(row_indi_solar_heat + space_sub_title_df,column_offset, "", workbook.add_format(empty_format))
+        row_df_indi_solar_heat = df_indi_solar_heat_def.shape[0]
+        column_df_indi_solar_heat = df_indi_solar_heat_def.shape[1]
+        
+        
+        worksheet.conditional_format(row_indi_solar_heat + 1 + space_sub_title_df,
+                                     row_offset + 1,
+                                     row_indi_solar_heat + space_sub_title_df + row_df_indi_solar_heat,
+                                     row_offset + 1 + column_df_indi_solar_heat,
+                                     {'type': 'no_blanks','format': workbook.add_format(number_format)})   
+        
+        worksheet.conditional_format(row_indi_solar_heat + 1 + space_sub_title_df,
+                                     row_offset,
+                                     row_indi_solar_heat + space_sub_title_df + row_df_indi_solar_heat,
+                                     row_offset,
+                                     {'type': 'no_blanks','format': workbook.add_format(consump_indi_renew_shares_format)})  
+        
+        
+        
+        # Writting sub sub title Shares
+        space_sub_section = 2
+        sub_sub_title = "Individual Geothermal (TJ)"
+        row_indi_geo = row_indi_solar_heat + (row_df_indi_solar_heat + 1) + space_sub_section #+1 df header
+        worksheet.write(row_indi_geo, column_offset, sub_sub_title, workbook.add_format(sub_sub_title_format))
+        
+        
+        # Writting df individual renewable shares 
+        space_sub_title_df = 1
+        df_indi_geothermal_def.to_excel(writer, sheet_name, startrow= row_indi_geo + space_sub_title_df,startcol=column_offset, index=True, header=True)
+        worksheet.write(row_indi_geo + space_sub_title_df,column_offset, "", workbook.add_format(empty_format))
+        row_df_indi_geo = df_indi_geothermal_def.shape[0]
+        column_df_indi_geo = df_indi_geothermal_def.shape[1]
+        
+        
+        worksheet.conditional_format(row_indi_geo + 1 + space_sub_title_df,
+                                     row_offset + 1,
+                                     row_indi_geo + space_sub_title_df + row_df_indi_geo,
+                                     row_offset + 1 + column_df_indi_geo,
+                                     {'type': 'no_blanks','format': workbook.add_format(number_format)})   
+        
+        worksheet.conditional_format(row_indi_geo + 1 + space_sub_title_df,
+                                     row_offset,
+                                     row_indi_geo + space_sub_title_df + row_df_indi_geo,
+                                     row_offset,
+                                     {'type': 'no_blanks','format': workbook.add_format(consump_indi_renew_shares_format)})  
         
         
         
         # Writting sub title Heat in Industry
         space_section = 2
         sub_title = "Heat in Industry"
-        row_heat_build = row_indi_shares + 1 + (row_df_indi_renew_shares + 1) + space_section #+1 df header
+        row_heat_build = row_indi_geo + 1 + (row_df_indi_geo + 1) + space_section #+1 df header
         worksheet.write(row_heat_build, column_offset, sub_title, workbook.add_format(sub_title_format))
         
         # Writting sub sub title Consumption

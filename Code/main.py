@@ -563,6 +563,7 @@ if __name__ == "__main__":
             df_indi_renew_shares_def.rename(columns=dic_names_column, inplace=True)
             df_indi_bioenergy_def.rename(columns=dic_names_column, inplace=True)
             df_indi_solar_heat_def.rename(columns=dic_names_column, inplace=True)
+            df_indi_geothermal_def.rename(columns=dic_names_column, inplace=True)
             df_industry_heat_def.rename(columns=dic_names_column, inplace=True)
             df_industry_heat_shares_def.rename(columns=dic_names_column, inplace=True)
     
@@ -693,6 +694,9 @@ if __name__ == "__main__":
                                df_indi_tfec_def,
                                df_indi_renew_elec_def,
                                df_indi_renew_shares_def,
+                               df_indi_bioenergy_def,
+                               df_indi_solar_heat_def,
+                               df_indi_geothermal_def,
                                df_industry_heat_def,
                                df_industry_heat_shares_def)
     
