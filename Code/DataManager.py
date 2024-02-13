@@ -44,6 +44,9 @@ class DataManager:
             df_input_parameters = pd.read_excel(self.path_gui, sheet_name = sh)
             # Remove unwanted data
             df_input_parameters.drop(df_input_parameters.columns[0], axis=1, inplace=True)
+            # Select always the columns with data
+            df_input_parameters = df_input_parameters[df_input_parameters.columns[0:2]]
+            # Drop remaining nans
             df_input_parameters.dropna(inplace=True)
             
             return df_input_parameters
@@ -108,7 +111,30 @@ class DataManager:
             
     
     
+    # ////////////////////////////////
+    # -----Read Summary Metrics------
+    # ////////////////////////////////
     
+    def read_metrics(self):
+    
+        # Read selected metrics
+        try:
+            sh = "Summary_Metrics"
+            df_metrics = pd.read_excel(self.path_gui, sheet_name = sh)
+            
+            # Remove unwanted data   
+            df_metrics = df_metrics[df_metrics.columns[0:2]]
+            df_metrics.dropna(inplace=True)
+            df_metrics.columns = df_metrics.iloc[0]
+            df_metrics.drop(1, inplace=True)
+            df_metrics.reset_index(drop=True, inplace=True)
+            return df_metrics
+            
+        except:
+            print(f"Input Parameters excel file - tab:{sh} does not exist or is open")
+            exit() 
+    
+  
     # ///////////////////////////////////////////////////
     # -----Read electricity for heat country level------
     # ///////////////////////////////////////////////////

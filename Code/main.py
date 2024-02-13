@@ -29,6 +29,7 @@ from Agriculture import Agriculture
 from Projection_n_1 import Projection
 from Regional import Regional
 from Check_Full_Data_WorldBank import Check_Full_Data_WorldBank
+from Batch_Summary import Batch_Summary
 import pandas as pd
 import numpy as np
 import traceback
@@ -72,6 +73,7 @@ if __name__ == "__main__":
     a = Agriculture()
     p_n = Projection()
     r = Regional()
+    s = Batch_Summary()
     WB = Check_Full_Data_WorldBank()
             
         
@@ -105,33 +107,48 @@ if __name__ == "__main__":
     projection_year = np.nan
     
     
-    space_granularity = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Spatial granularity"][df_input_parameters.columns[1]].values[0]
     
-    if space_granularity not in ["Country-level", "World"]:
+    aggrupation = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Aggrupation"][df_input_parameters.columns[1]].values[0]
+    
+    if aggrupation not in ["Country-level", "World"]:
         # Calculate region
         calculate_region = True
         
-        if space_granularity in ["G7", "G20", "EU"]:
+        if aggrupation in ["G7", "G20", "EU"]:
             region_to_calculate = 1
-            region_to_select_from = space_granularity
+            region_to_select_from = aggrupation
             
-        elif space_granularity == "Continent-level":
+        elif aggrupation == "Continent-level":
             region_to_calculate = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Continent name"][df_input_parameters.columns[1]].values[0]
             region_to_select_from = "Continent"
+            
+        elif aggrupation == "Batch Run":
+            region_to_calculate = True
+            region_to_select_from = "Batch_Run"
         
         else:
             region_to_calculate = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Region selection"][df_input_parameters.columns[1]].values[0]
             region_to_select_from = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Region type"][df_input_parameters.columns[1]].values[0]
         
     else:
-        if space_granularity == "World":
+        if aggrupation == "World":
             country_code = "WLD"
             create_projection = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Create projection"][df_input_parameters.columns[1]].values[0]
             projection_year = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Projection year"][df_input_parameters.columns[1]].values[0]
         else:
             country_code = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Country code"][df_input_parameters.columns[1]].values[0]
 
+
+
+    # ////////////////////////////////////////////////////////////////////////
+    # Read Metrics for Batch Run Summary   
+    # //////////////////////////////////////////////////////////////////////// 
     
+    batch_summary = df_input_parameters[df_input_parameters[df_input_parameters.columns[0]]=="Export batch summary"][df_input_parameters.columns[1]].values[0]
+    if batch_summary == True:
+        df_metrics = d.read_metrics()
+
+
     # ////////////////////////////////////////////////////////////////////////
     # Read regional classification   
     # //////////////////////////////////////////////////////////////////////// 
@@ -184,19 +201,21 @@ if __name__ == "__main__":
     
     print(f"Start year                        : {start_year}")
     print(f"End Year                          : {stop_year}")
-    print(f"Spatial granularity               : {space_granularity}")
+    print(f"Aggrupation                       : {aggrupation}")
     
-    if space_granularity == "Country-level":
+    if aggrupation == "Country-level":
         print(f"Country to calculate              : {country_code}")
-    elif space_granularity == "Regional-level":
+    elif aggrupation == "Regional-level":
         print(f"Region to calculate               : {region_to_calculate}")
-    elif space_granularity == "Continent-level":
-        print(f"Continent to calculate             : {region_to_calculate}")
-    elif space_granularity == "World":
-        print(f"Region to calculate                : World")
-        print(f"Create projection                  : {create_projection}")
+    elif aggrupation == "Continent-level":
+        print(f"Continent to calculate            : {region_to_calculate}")
+    elif aggrupation == "World":
+        print(f"Region to calculate               : World")
+        print(f"Create projection                 : {create_projection}")
+    elif aggrupation == "Batch Run":
+        print(f"Country to calculate              : According to list")
     else: 
-        print(f"Economic block to calculate        : {region_to_select_from}")
+        print(f"Economic block to calculate       : {region_to_select_from}")
     
     print(f"Export results                    : {want_to_export}")
         
@@ -209,6 +228,20 @@ if __name__ == "__main__":
     
     print("-------------------------------------------")
     print(f"Calculating...")
+    
+    
+    # l_country_names = ["argentina", "australia", "austria", "belgium"]
+    # # Export Batch Summary
+    # if batch_summary == True and aggrupation == "Batch Run":
+    #     print("-------------------------------------------")
+    #     print("Exporting batch summary...")
+    #     dict_summary_country = s.produce_summary(l_country_names, l_countries_to_calculate, df_metrics, start_year, stop_year)
+        
+       
+        
+       
+    
+    l_country_names = []
 
     for country_count, code in enumerate(l_countries_to_calculate):
         
@@ -254,7 +287,12 @@ if __name__ == "__main__":
             # Create dataframes to concatenate info for Industry
             df_industry_consump_def = pd.DataFrame()
             df_industry_shares_def = pd.DataFrame()
+            df_indi_tfec_def = pd.DataFrame()
+            df_indi_renew_elec_def = pd.DataFrame() 
             df_indi_renew_shares_def = pd.DataFrame()
+            df_indi_bioenergy_def = pd.DataFrame()
+            df_indi_solar_heat_def = pd.DataFrame()
+            df_indi_geothermal_def = pd.DataFrame()
             df_industry_heat_def = pd.DataFrame()
             df_industry_heat_shares_def = pd.DataFrame()
     
@@ -274,8 +312,9 @@ if __name__ == "__main__":
             # Get country name
             country_name = c.get_country_data(country_code, start_year)
             country_name = country_name['Name'].lower()
+            l_country_names.append(country_name)
             
-            print(f"{country_name.title()}")
+            print(f"   - {country_name.title()}")
             
             
             # ////////////////////////////////////////////////////////////////////////////////////////
@@ -441,6 +480,11 @@ if __name__ == "__main__":
                 df_industry_consumption = i.calculate_industry_consump(df, df_sector_disconnected, df_sector_disconnected_additional_data, df_raw, df_adj_series, y, df_heat_bio)
                 df_industry_shares = i.calculate_industry_consump_shares(df, df_industry_consumption, df_adj_series, df_sector_disconnected_additional_data, df_raw, y, df_heat_bio)
                 df_indi_renew_shares = i.calculate_individual_renew_shares(df, df_industry_consumption, df_industry_shares, y)
+                df_indi_tfec = i.calculate_subsector_tfec(df, y)
+                df_indi_renew_elec = i.calculate_individual_renew_electricity(df, df_industry_consumption, df_industry_shares,  y)
+                df_indi_bioenergy = i.calculate_individual_bioenergy_shares(df, df_raw, y)
+                df_indi_solar_heat = i.calculate_individual_solar_heat(df, df_raw, y)
+                df_indi_geothermal = i.calculate_individual_geothermal(df, df_raw, y)
                 df_industry_heat = i.calculate_heat_industry(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y, df_heat_bio)
                 df_industry_heat_shares = i.calculate_heat_industry_shares(df_industry_heat, y)
         
@@ -448,6 +492,11 @@ if __name__ == "__main__":
                 df_industry_consump_def = pd.concat([df_industry_consump_def, df_industry_consumption], axis=1, ignore_index=True)
                 df_industry_shares_def = pd.concat([df_industry_shares_def, df_industry_shares], axis=1, ignore_index=True)
                 df_indi_renew_shares_def = pd.concat([df_indi_renew_shares_def, df_indi_renew_shares], axis=1, ignore_index = True)
+                df_indi_tfec_def = pd.concat([df_indi_tfec_def, df_indi_tfec], axis=1, ignore_index = True)
+                df_indi_renew_elec_def = pd.concat([df_indi_renew_elec_def, df_indi_renew_elec], axis=1, ignore_index = True) 
+                df_indi_bioenergy_def = pd.concat([df_indi_bioenergy_def, df_indi_bioenergy], axis=1, ignore_index = True) 
+                df_indi_solar_heat_def = pd.concat([df_indi_solar_heat_def, df_indi_solar_heat], axis=1, ignore_index = True)  
+                df_indi_geothermal_def = pd.concat([df_indi_geothermal_def, df_indi_geothermal], axis=1, ignore_index = True)  
                 df_industry_heat_def = pd.concat([df_industry_heat_def, df_industry_heat], axis=1, ignore_index=True)
                 df_industry_heat_shares_def = pd.concat([df_industry_heat_shares_def, df_industry_heat_shares], axis=1, ignore_index=True)
     
@@ -509,7 +558,12 @@ if __name__ == "__main__":
             # Industry
             df_industry_consump_def.rename(columns=dic_names_column, inplace=True)
             df_industry_shares_def.rename(columns=dic_names_column, inplace=True)
+            df_indi_tfec_def.rename(columns=dic_names_column, inplace=True)
+            df_indi_renew_elec_def.rename(columns=dic_names_column, inplace=True)
             df_indi_renew_shares_def.rename(columns=dic_names_column, inplace=True)
+            df_indi_bioenergy_def.rename(columns=dic_names_column, inplace=True)
+            df_indi_solar_heat_def.rename(columns=dic_names_column, inplace=True)
+            df_indi_geothermal_def.rename(columns=dic_names_column, inplace=True)
             df_industry_heat_def.rename(columns=dic_names_column, inplace=True)
             df_industry_heat_shares_def.rename(columns=dic_names_column, inplace=True)
     
@@ -565,8 +619,6 @@ if __name__ == "__main__":
             # ////////////////////////////////  
         
             if want_to_export:
-                
-                print("Exporting country results...")
     
             # ////////////////////////////////
             # ---------Build Economy----------
@@ -639,7 +691,12 @@ if __name__ == "__main__":
                                country_code,
                                df_industry_consump_def,
                                df_industry_shares_def,
+                               df_indi_tfec_def,
+                               df_indi_renew_elec_def,
                                df_indi_renew_shares_def,
+                               df_indi_bioenergy_def,
+                               df_indi_solar_heat_def,
+                               df_indi_geothermal_def,
                                df_industry_heat_def,
                                df_industry_heat_shares_def)
     
@@ -765,7 +822,7 @@ if __name__ == "__main__":
             
     
     # Export Regional Results
-    if calculate_region:
+    if calculate_region and aggrupation != "Batch Run":
         
         # Adjust countries with incomplete WB data
         df_incomplete_countries.reset_index(drop=True,inplace=True)
@@ -786,7 +843,13 @@ if __name__ == "__main__":
                        df_regional_transport,
                        df_incomplete_countries)
         
-        
+
+    # Export Batch Summary
+    if batch_summary == True and aggrupation == "Batch Run":
+        print("-------------------------------------------")
+        print("Exporting batch summary...")
+        df_batch_summary = s.produce_summary(l_country_names, l_countries_to_calculate, df_metrics, start_year, stop_year)
+        s.export_summary(df_batch_summary)  
         
     print("-------------------------------------------")
     print(f"Success...")
