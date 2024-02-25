@@ -49,9 +49,9 @@ class AdjustedSeries():
         # -----------------Calculate adjusted series ---------------
         # /////////////////////////////////////////////////////////
 
-        """ Consumption ratio to be added to account for the fact that some countries are large electricity exporters """
-        consumption_ratio = df_raw_series[year]['Electricity consumption'] / df_raw_series[year][
-            'Total final consumption']
+        # """ Consumption ratio to be added to account for the fact that some countries are large electricity exporters """
+        # consumption_ratio = df_raw_series[year]['Electricity consumption'] / df_raw_series[year][
+        #     'Total final consumption']
 
         tfec = df_raw_series[year]['Total final consumption'] - df_raw_series[year]['Non-energy use']
         tfec_nuclear = df_raw_series[year]['Electricity Output (GWh) - Nuclear']*3.6*a_nuclear
