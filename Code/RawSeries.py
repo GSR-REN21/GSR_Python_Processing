@@ -82,7 +82,7 @@ class RawSeries:
 
 
         # Modern renewable heat
-        heat_renew = np.nan
+        # heat_renew = np.nan
         
         direct_renew_indus_agri = self.data_heat_bio[year]["Industry and agriculture (TJ) - Total renewable direct use"]
         direct_geo_indus_agri = self.data_heat_bio[year]["Industry and agriculture (TJ) - Geothermal direct use"]
