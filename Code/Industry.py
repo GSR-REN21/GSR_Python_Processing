@@ -40,6 +40,7 @@ class Industry:
         # Deleting the double counting
         renew_share = adj_series[year]['TFEC (TJ) - Electricity - Renewable']/df_raw_series[year]['Electricity consumption']
         factor = (df["Electricity"]["Industry"]) / (df["Electricity"]["Agriculture/forestry"] + df["Electricity"]["Fishing"] + df["Electricity"]["Industry"])
+        
         renew_ele_industry_heat = (sector_disconnected_additional_data[year]['Renewable Electricity Industry'])*1000*factor # values in exajoules
         tfec_elec_for_heat_industry = renew_ele_industry_heat/renew_share
         tfec_industry_elec = df["Electricity"]["Industry"] - tfec_elec_for_heat_industry
