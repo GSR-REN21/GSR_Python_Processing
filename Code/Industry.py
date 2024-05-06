@@ -56,7 +56,12 @@ class Industry:
         renew_elec_adj_share = adj_series[year]['TFEC (TJ) - Electricity - Renewable']/df_raw_series[year]["Electricity consumption"]
         renew_heat_prod_share = df_raw_series[year]['Heat production, heat plants (TJ) - Renewable - Share(%)']
 
-        bio_heat_industry = df_heat_bio[year]['Industry (TJ) - Total renewable direct use']
+        # incorrect - this is wrong        
+        # bio_heat_industry = df_heat_bio[year]['Industry (TJ) - Total renewable direct use']
+        
+        # Correction
+        bio_heat_industry = df_raw_series[year]['Modern renewable heat (TJ) - Bioenergy industry and agriculture - Renewable direct ']
+        
 
         a = df["Electricity"]["Industry"]
         b = 0

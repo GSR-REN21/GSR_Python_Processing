@@ -384,7 +384,7 @@ if __name__ == "__main__":
                 df_sector_disconnected_additional_data = df_sector_disconnected_additional_data.fillna(0)
                 
                 # Build End Use
-                df_tfec_end_use, df_share_end_use, df_share_renew_end_use = e_u.build(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, y)
+                df_tfec_end_use, df_share_end_use, df_share_renew_end_use = e_u.build(df, df_raw, df_adj_series, df_sector_disconnected_additional_data, df_heat_bio, y)
                 
                 df_tfec_end_use = df_tfec_end_use.fillna(0)
                 df_share_end_use = df_share_end_use.fillna(0)

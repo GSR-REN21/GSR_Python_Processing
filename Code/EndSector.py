@@ -12,7 +12,7 @@ warnings.filterwarnings('ignore')
 
 class EndUse:
     
-    def calculate(self, df, df_raw_series, adj_series, df_sector_disconnected_additional_data, year):
+    def calculate(self, df, df_raw_series, adj_series, df_sector_disconnected_additional_data, df_heat_bio, year):
         
         self.data = df
         self.adj_series = adj_series[year]
@@ -98,6 +98,8 @@ class EndUse:
         
         # bio_heat_industry = df_raw_series[year]['Modern renewable heat (TJ) - Bioenergy industry and agriculture - Renewable direct ']
         
+        bio_heat_agri = df_heat_bio[year]['Agriculture (TJ) - Total renewable direct use'] + df_heat_bio[year]['Fishing (TJ) - Total renewable direct use']
+        
         a = 0
         b = self.data["Electricity"]["Agriculture/forestry"]
         c = self.data["Electricity"]["Fishing"]
@@ -119,8 +121,8 @@ class EndUse:
         c = self.data["Heat"]["Fishing"]  
         renew_heat_agriculture = (a+b+c)*renew_heat_prod_share
         
-        # renew_agriculture = bio_heat_industry + renew_elec_agriculture + solar_heat_agriculture + geo_agriculture + renew_heat_agriculture
-        renew_agriculture = renew_elec_agriculture + solar_heat_agriculture + geo_agriculture + renew_heat_agriculture
+        renew_agriculture = bio_heat_agri + renew_elec_agriculture + solar_heat_agriculture + geo_agriculture + renew_heat_agriculture
+        # renew_agriculture = renew_elec_agriculture + solar_heat_agriculture + geo_agriculture + renew_heat_agriculture
         share_renew_agriculture = renew_agriculture/tfec_agriculture
         
         
@@ -153,7 +155,7 @@ class EndUse:
         
         
 
-    def build(self, df, df_raw_series, adj_series, df_sector_disconnected_additional_data, year):
+    def build(self, df, df_raw_series, adj_series, df_sector_disconnected_additional_data, df_heat_bio, year):
         
         # /////////////////////////////////////////////////////////
         # ------------------Build Data Frame ----------------------
@@ -176,7 +178,7 @@ class EndUse:
                                             "Share (%) - TFEC - Transport - Renewable"]
 
 
-        values_end_sector_tfec, values_end_sector_tfec_share, values_end_sector_renew_share = self.calculate(df, df_raw_series, adj_series, df_sector_disconnected_additional_data, year)
+        values_end_sector_tfec, values_end_sector_tfec_share, values_end_sector_renew_share = self.calculate(df, df_raw_series, adj_series, df_sector_disconnected_additional_data, df_heat_bio, year)
         
       
         data1 = {"Variable": variables_end_sector_tfec, year: values_end_sector_tfec}
