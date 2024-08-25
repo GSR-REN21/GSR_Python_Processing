@@ -28,7 +28,7 @@ class Country:
     def __init__(self):
         
         # Endpoint selection
-        self.endpoint = 'http://api.worldbank.org/v2/country'
+        self.endpoint = 'https://api.worldbank.org/v2/country'
         p = Path(os.path.dirname(os.path.realpath(__file__)))
         self.path = str(p.parent)
         
