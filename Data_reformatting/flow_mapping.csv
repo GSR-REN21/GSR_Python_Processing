@@ -1,0 +1,109 @@
+Old_Format,New_Format
+Production,Indigenous production
+Imports,Imports
+Exports,Exports
+International marine bunkers,International marine bunkers
+International aviation bunkers,International aviation bunkers
+Stock changes,Stock change (national territory)
+Total energy supply,Total energy supply
+   Transfers,Transfers
+   Statistical differences,Statistical differences
+   Transformation processes,Transformation processes
+      Main activity producer electricity plants,Main activity producer electricity plants
+      Autoproducer electricity plants,Autoproducer electricity plants
+      Main activity producer CHP plants,Main activity producer CHP plants
+      Autoproducer CHP plants,Autoproducer CHP plants
+      Main activity producer heat plants,Main activity producer heat plants
+      Autoproducer heat plants,Autoproducer heat plants
+      Heat pumps,Heat pumps
+      Electric boilers,Electric boilers (Transformation)
+      Chemical heat for electricity production,Chemical heat for electricity production
+      Blast furnaces,Blast furnaces (Transformation)
+      Gas works,Gas works (Transformation)
+      Coke ovens,Coke ovens (Transformation)
+      Patent fuel plants,Patent fuel plants (Transformation)
+      BKB/peat briquette plants,BKB/PB plants (Transformation)
+      Oil refineries,Oil refineries (Transformation)
+      Petrochemical plants,Petrochemical plants (Transformation)
+      Coal liquefaction plants,Coal liquefaction plants (Transformation)
+      Gas-to-liquids (GTL) plants,Gas-to-liquids (GTL) plants (Transformation)
+      For blended natural gas,For blended natural gas
+      Charcoal production plants,Charcoal production plants (Transformation)
+      Non-specified (transformation),Transformation - Not elsewhere specified
+   Energy industry own use,Energy industry own use
+      Coal mines,Coal mines  (Own use)
+      Oil and gas extraction,Oil and gas extraction  (Own use)
+      Blast furnaces,Blast furnaces (Own use)
+      Gas works,Gas works (Own use)
+      Gasification plants for biogases,Gasification plants for Biogases (Own use)
+      Coke ovens,Coke Ovens (Own use)
+      Patent fuel plants,Patent fuel plants  (Own use)
+      BKB/peat briquette plants,BKB/PB plants (Own use)
+      Oil refineries,Oil Refineries  (Own use)
+      Coal liquefaction plants,Coal Liquefaction Plants (Own use)
+      Liquefaction (LNG) / regasification plants,Liquefaction (LNG) / Regasification plants  (Own use)
+      Gas-to-liquids (GTL) plants,Gas-to-liquids plants (Own use)
+"      Own use in electricity, CHP and heat plants","Electricity, CHP and heat plants  (Own use)"
+      Pumped storage plants,Pumped storage plants  (Own use)
+      Nuclear industry,Nuclear industry  (Own use)
+      Charcoal production plants,Charcoal production plants (Own use)
+      Non-specified (energy),Not elsewhere specified - energy industry own use
+   Losses,Distribution losses
+   Total final consumption,Total final consumption
+      Industry,Industry
+         Mining and quarrying,Mining and Quarrying (excluding energy products)
+         Construction,Construction
+         Manufacturing,Manufacturing
+            Iron and steel,Iron and steel
+            Chemical and petrochemical,Chemical and Petrochemical
+            Non-ferrous metals,Non-ferrous metals
+            Non-metallic minerals,Non-metallic minerals
+            Transport equipment,Transport equipment
+            Machinery,Machinery
+            Food and tobacco,Food and Tobacco
+"            Paper, pulp and printing","Paper, pulp and printing"
+            Wood and wood products,Wood and wood products
+            Textile and leather,Textile and leather
+         Industry not elsewhere specified,Not elsewhere specified - Industry
+      Transport,Transport
+World aviation bunkers,World aviation bunkers
+         Domestic aviation,Domestic aviation
+         Road,Road
+         Rail,Rail
+         Pipeline transport,Pipeline transport
+World marine bunkers,World marine bunkers
+         Domestic navigation,Domestic navigation
+         Transport not elsewhere specified,Transport - Not elsewhere specified
+      Residential,Residential
+      Commercial and public services,Commercial and public services
+      Agriculture/forestry,Agriculture and forestry
+      Fishing,Fishing
+      Final consumption not elsewhere specified,Final consumption - Other -  Not elsewhere specified
+      Non-energy use,Non-energy use
+         Non-energy use industry/transformation/energy,Non-energy use in Industry/Transformation/Energy
+            Memo: Non-energy use in industry,Non-energy use in Industry
+               Memo: Non-energy use in mining and quarrying,Non-energy use in Mining and quarrying
+               Memo: Non-energy use in manufacturing,Non-energy use in construction
+                  Memo: Non-energy use in iron and steel,Non-energy use in Iron and steel
+                  Memo: Non-energy use in chemical/petrochemical,Non-energy use - chemical/petrochemical
+                  Memo: Non-energy use in non-ferrous metals,Non-energy use in Non-ferrous metals
+                  Memo: Non-energy use in non-metallic minerals,Non-energy use in Non-metallic minerals
+                  Memo: Non-energy use in transport equipment,Non-energy use in Transport equipment
+                  Memo: Non-energy use in machinery,Non-energy use in Machinery
+                  Memo: Non-energy use in food/beverages/tobacco,Non-energy use in food/beverages/tobacco
+                  Memo: Non-energy use in paper/pulp and printing,Non-energy use in Paper/pulp and printing
+                  Memo: Non-energy use in wood and wood products,Non-energy use in Wood and wood products
+                  Memo: Non-energy use in textiles and leather,Non-energy use in Textiles and leather
+               Memo: Non-energy use in industry not elsewhere specified,Non-energy use in industry not elsewhere specified
+         Non-energy use in transport,Non-energy use in Transport
+         Non-energy use in other,Non-energy use in Other sectors
+Electricity output (GWh),Electricity output
+   Electricity output (GWh)-main activity producer electricity plants,Electricity output - main activity producer electricity plants
+   Electricity output (GWh)-autoproducer electricity plants,Electricity output - autoproducer electricity plants
+   Electricity output (GWh)-main activity producer CHP plants,Electricity output - main activity producer CHP plants
+   Electricity output (GWh)-autoproducer CHP plants,Electricity output - autoproducer CHP plants
+Heat output,Heat output
+   Heat output-main activity producer CHP plants,Heat output - Main activity producer CHP plants
+   Heat output-autoproducer CHP plants,Heat output - Autoproducer CHP plants
+   Heat output-main activity producer heat plants,Heat output - Main activity producer heat plants
+   Heat output-autoproducer heat plants,Heat output - Autoproducer heat plants

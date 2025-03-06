@@ -1,0 +1,69 @@
+Old_Format,New_Format
+Hard coal (if no detail),Hard coal (no detail)
+Brown coal (if no detail),Brown coal (no detail)
+Anthracite,Anthracite
+Coking coal,Coking coal
+Other bituminous coal,Other bituminous coal
+Sub-bituminous coal,Sub-bituminous coal
+Lignite,Lignite
+Patent fuel,Patent fuel
+Coke oven coke,Coke oven cokes
+Gas coke,Gas Coke
+Coal tar,Coal tar
+BKB,Brown coal briquettes (BKB)
+Gas works gas,Gas works gas
+Coke oven gas,Coke oven gas
+Blast furnace gas,Blast furnace gas
+Other recovered gases,Other recovered gases
+Peat,Peat
+Peat products,Peat products
+Oil shale and oil sands,Oil shale and oil sands
+Natural gas,Natural Gas
+Crude/NGL/feedstocks (if no detail),Primary oil (no detail)
+Crude oil,Crude oil
+Natural gas liquids,Natural gas liquids
+Refinery feedstocks,Refinery feedstocks
+Additives/blending components,Additives/blending component
+Other hydrocarbons,Other hydrocarbons
+Refinery gas,Refinery gas
+Ethane,Ethane
+Liquefied petroleum gases (LPG),Liquefied petroleum gas
+Motor gasoline excl. biofuels,Motor gasoline excluding any biofuel component
+Aviation gasoline,Aviation gasoline
+Gasoline type jet fuel,Gasoline-type jet-fuel
+Kerosene type jet fuel excl. biofuels,Kerosene type jet fuel excl. biofuels
+Other kerosene,Other kerosene
+Gas/diesel oil excl. biofuels,Gas/diesel oil excl. biofuels
+Fuel oil,Residual fuel oil
+Naphtha,Naphtha
+White spirit & SBP,White spirit & SBP
+Lubricants,Lubricants
+Bitumen,Bitumen
+Paraffin waxes,Paraffin waxes
+Petroleum coke,Petroleum coke
+Other oil products,Other non-specified secondary oil products
+Industrial waste,"Industrial waste, non-renewable"
+Municipal waste (renewable),"Municipal waste, renewable"
+Municipal waste (non-renewable),"Municipal waste, non-renewable"
+Primary solid biofuels,Primary solid biofuels
+Biogases,Biogases
+Biogasoline,Biogasoline
+Biodiesels,Biodiesels
+Bio jet kerosene,Bio Jet Kerosene
+Other liquid biofuels,Other liquid biofuels
+Non-specified primary biofuels and waste,Non-specified primary biofuels & waste
+Charcoal,Charcoal
+Elec/heat output from non-specified manufactured gases,Elec/heat output from non-specified manufactured gases
+Heat output from non-specified combustible fuels,Heat production from non-specified combustible fuels
+Nuclear,Nuclear
+Hydro,Hydropower
+Geothermal,Geothermal
+Solar photovoltaics,Solar Photovoltaics
+Solar thermal,Solar thermal
+"Tide, wave and ocean","Tidal, Wave and other Ocean Energy Sources"
+Wind,Wind
+Other sources,Other energy sources
+Electricity,Electricity
+Heat,Heat
+Total,Total
+Memo: Renewables,Total of renewable energy sources
