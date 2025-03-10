@@ -49,25 +49,23 @@ class Data_Reformatting:
                           "DECIMALS",
                           "Decimals"]
 
-        df_new_temp = df_new_temp.drop(l_columns_drop, axis=1, inplace=True)
+        df_new_temp.drop(l_columns_drop, axis=1, inplace=True)
 
         # Convert mapping to dictionary
         mapping_product_dict = dict(zip(df_map_product["New_Format"], df_map_product["Old_Format"]))
         mapping_flow_dict = dict(zip(df_map_flow["New_Format"], df_map_flow["Old_Format"]))
 
         # Apply mapping
-        df_new["Product"] = df_new["Product"].map(mapping_product_dict)
-        df_new["Flow"] = df_new["Flow"].map(mapping_flow_dict)
-        df_new.rename(columns={'Flow': 'Flow type'}, inplace=True)
+        df_new_temp["Product"] = df_new_temp["Product"].map(mapping_product_dict)
+        df_new_temp["Flow"] = df_new_temp["Flow"].map(mapping_flow_dict)
+        df_new_temp.rename(columns={'Flow': 'Flow type'}, inplace=True)
 
         # Extract relevant columns from old format
         old_columns = df_old.columns.tolist()
 
         # Pivot new data to match old format
-        pivot_df = df_new.pivot_table(index=['Flow type'],
-                                      columns='Product',
-                                      values='OBS_VALUE',
-                                      aggfunc='sum').reset_index()
+        # pivot_df = df_new_temp.pivot_table(index=['Flow type'],columns='Product',values='OBS_VALUE',aggfunc='sum').reset_index()
+        pivot_df = df_new_temp.pivot_table(index=['Flow type'], columns='Product', values='OBS_VALUE').reset_index()
 
         # Rename columns to match old format where possible
         column_mapping = {col: col for col in pivot_df.columns if col in old_columns}
@@ -88,10 +86,10 @@ class Data_Reformatting:
         pivot_df.reset_index(drop=False, inplace=True)
 
         # Save the reformatted file
-        pivot_df.to_csv(f"IEA_WEB_{year}_can.csv", index=False)
+        pivot_df.to_csv(f"IEA_WEB_{year}_nonOECD.csv", index=False)
 
 if __name__ == "__main__":
 
     obj_reformatting_web = Data_Reformatting()
-    obj_reformatting_web.reformat(2022, "IEA_WEB_2022_can.csv")
+    obj_reformatting_web.reformat(2022, "IEA_WEB_2022_non-oecd.csv")
 
