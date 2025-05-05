@@ -86,10 +86,9 @@ class Data_Reformatting:
         pivot_df.reset_index(drop=False, inplace=True)
 
         # Save the reformatted file
-        pivot_df.to_csv(f"IEA_WEB_{year}_nonOECD.csv", index=False)
+        pivot_df.to_csv(f"IEA_WEB_{year}_eu27.csv", index=False)
 
 if __name__ == "__main__":
 
     obj_reformatting_web = Data_Reformatting()
-    obj_reformatting_web.reformat(2022, "IEA_WEB_2022_non-oecd.csv")
-
+    obj_reformatting_web.reformat(2022, "IEA_WEB_2009-2022_eu27.csv")

@@ -56,8 +56,11 @@ class Country:
         # Invalid country code
         except:
             
-            if country_code == "EUN":
-                name = "European Union"
+            if country_code == "EU27":
+                name = "European Union - 27"
+                iso3_code = 'eun'
+            elif country_code == "EU28":
+                name = "European Union - 28"
                 iso3_code = 'eun'
             elif country_code == "WORLD" or country_code == "WLD":
                 name = 'WORLD'
