@@ -10,21 +10,27 @@ class Data_Reformatting:
     def __init__(self):
         self.path = Path(os.path.dirname(os.path.realpath(__file__)))
 
-    def reformat(self, year, file_new_data):
-
+    def read_template_data(self):
 
         path_flow_mapping = str(self.path) + "\\Mapping\\flow_mapping.csv"
         path_product_mapping = str(self.path) + "\\Mapping\\product_mapping.csv"
         path_old_structure = str(self.path) + "\\Mapping\\old_structure.csv"
-        path_new_data = str(self.path) + "\\Data_New_Structure\\" + file_new_data
-        df_new = pd.read_csv(path_new_data)
+
         df_map_product = pd.read_csv(path_product_mapping)
         df_map_flow = pd.read_csv(path_flow_mapping)
         df_old = pd.read_csv(path_old_structure)
 
+        return df_map_product, df_map_flow, df_old
+
+
+    def reformat(self, df_new, df_map_product_original, df_map_flow_original, df_old_original):
+
         # Processing new data format
         df_new_temp = df_new.copy()
-        df_new_temp = df_new_temp[df_new_temp["TIME_PERIOD"]==year]
+        df_map_product = df_map_product_original.copy()
+        df_map_flow = df_map_flow_original.copy()
+        df_old = df_old_original.copy()
+
         l_columns_drop = ["STRUCTURE",
                           "STRUCTURE_ID",
                           "STRUCTURE_NAME",
@@ -78,17 +84,17 @@ class Data_Reformatting:
 
         # Reorder columns to match old format
         pivot_df = pivot_df[old_columns]
+        try:
+            # Reorder index to match old format
+            pivot_df.set_index("Flow type", inplace=True)
+        except:
+            print("hola")
 
-        # Reorder index to match old format
-        pivot_df.set_index("Flow type", inplace=True)
         df_old.set_index("Flow type", inplace=True)
         pivot_df = pivot_df.reindex(df_old.index)
         pivot_df.reset_index(drop=False, inplace=True)
 
-        # Save the reformatted file
-        pivot_df.to_csv(f"IEA_WEB_{year}_eu27.csv", index=False)
+        return pivot_df
 
-if __name__ == "__main__":
-
-    obj_reformatting_web = Data_Reformatting()
-    obj_reformatting_web.reformat(2022, "IEA_WEB_2009-2022_eu27.csv")
+        # # Save the reformatted file
+        # pivot_df.to_csv(f"IEA_WEB_{year}_wld.csv", index=False)
