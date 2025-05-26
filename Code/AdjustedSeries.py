@@ -39,11 +39,10 @@ class AdjustedSeries():
         a_geo = df_adjustment_factors[f"1 - Adjustment factor {year}"]['Geothermal']
         a_solarpv = df_adjustment_factors[f"1 - Adjustment factor {year}"]['Solar PV']
         a_csp = df_adjustment_factors[f"1 - Adjustment factor {year}"]['CSP']
-        a_ocean = df_adjustment_factors[f"1 - Adjustment factor {year}"]['Ocean'] 
+        a_ocean = df_adjustment_factors[f"1 - Adjustment factor {year}"]['Ocean']
         a_wind = df_adjustment_factors[f"1 - Adjustment factor {year}"]['Wind']
         a_biopower = df_adjustment_factors[f"1 - Adjustment factor {year}"]['Biopower']
         a_nuclear = df_adjustment_factors[f"1 - Adjustment factor {year}"]['Nuclear']
-        
         
         # /////////////////////////////////////////////////////////
         # -----------------Calculate adjusted series ---------------
