@@ -28,7 +28,11 @@ class Populate_Data:
 
             # Save the data into the folder
             print(f"Saving data for {iso3}")
-            file_name = f"IEA_WEB_{year_raw_data}_{iso3.lower()}.csv"
+            if iso3 == "nonOECD":
+                name_iso = iso3
+            else:
+                name_iso = iso3.lower()
+            file_name = f"IEA_WEB_{year_raw_data}_{name_iso}.csv"
             df_data_temp.to_csv(folder + "\\" + file_name, index=False)
 
 

@@ -83,7 +83,7 @@ class Batch_Summary:
                 # Add sector column
                 df_data_per_sector["Sector"] = sector
                 # Add country column
-                df_data_per_sector["Country"] = country_name
+                df_data_per_sector["Country"] = country_code.upper()
                 # Re order
                 df_data_per_sector = df_data_per_sector[["Country"] + ['Sector'] + [col for col in df_data_per_sector.columns if col not in ['Sector', "Country"]]]
                 df_data_per_sector.reset_index(drop=True, inplace=True)

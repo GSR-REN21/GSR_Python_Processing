@@ -56,11 +56,20 @@ class Economy:
         tfec_heat_renew = adj_series['TFEC (TJ) - Heat - Renewable']
         tfec_trans_renew = adj_series['TFEC (TJ) - Biofuels transport']
         tfec_modern_renew = tfec_elec_renew + tfec_heat_renew + tfec_trans_renew
-        fossil_imports = df["Memo: Fossils"]["Imports"]
-        tes = df["Total"]["Total energy supply"]
-        ratio_fossil_impo_tes = fossil_imports/tes  
-        tfec_values = [tfec, tfec_fossil, tfec_nuclear, tfec_trad_biomass, tfec_modern_renew, fossil_imports, ratio_fossil_impo_tes]
-        tfec_variables = ["TFEC (TJ)", "TFEC (TJ) - Fossil", "TFEC (TJ) - Nuclear", "TFEC (TJ) - Traditional Biomass", "TFEC (TJ) - Modern Renewables", "Fossil Imports", "Ratio Fossil Imports/Total Energy Supply"]
+
+        total_imports = df["Total"]["Imports"]
+        total_exports = df["Total"]["Exports"]
+
+        # fossil_imports = df["Memo: Fossils"]["Imports"]
+        # tes = df["Total"]["Total energy supply"]
+        # ratio_fossil_impo_tes = fossil_imports/tes  
+        
+        
+        tfec_values = [tfec, tfec_fossil, tfec_nuclear, tfec_trad_biomass, tfec_modern_renew, total_imports, total_exports]
+        tfec_variables = ["TFEC (TJ)", "TFEC (TJ) - Fossil", "TFEC (TJ) - Nuclear", "TFEC (TJ) - Traditional Biomass", "TFEC (TJ) - Modern Renewables", "Total Imports (TJ)", "Total Exports (TJ)"]
+        
+        
+        
         data = {"Variable": tfec_variables, year: tfec_values}
         df_tfec = pd.DataFrame(data)
         df_tfec.set_index("Variable", drop=True, inplace=True)
@@ -269,7 +278,7 @@ class Economy:
                                      row_offset + 1,
                                      row_tfec + space_sub_title_df + row_df_tfec,
                                      row_offset + 1 + column_df_tfec,
-                                     {'type': 'no_blanks','format': workbook.add_format(percentage_format)})   
+                                     {'type': 'no_blanks','format': workbook.add_format(number_format)})   
         
         worksheet.conditional_format(row_tfec + 1 + space_sub_title_df,
                                      row_offset,

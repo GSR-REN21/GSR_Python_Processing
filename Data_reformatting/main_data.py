@@ -18,17 +18,19 @@ if __name__ == "__main__":
     print(f"Starting time        : {start_time}")
 
     # Variables
-    year_raw_data = 2022
-    l_files = ["other_non_OECD_Africa.csv",
-               "OECD_Europe.csv",
-               "OECD_Asia_Oceania.csv",
-               "OECD_Americas.csv",
-               "non_OECD_Middle_East.csv",
-               "non_OECD_Europe_Eurasia.csv",
-               "non_OECD_Asia_Oceania.csv",
-               "non_OECD_Americas.csv",
-               "non_OECD_Africa.csv",
-               "EU_G.csv"]
+    year_raw_data = 2023
+    # l_files = ["other_non_OECD_Africa.csv",
+    #            "OECD_Europe.csv",
+    #            "OECD_Asia_Oceania.csv",
+    #            "OECD_Americas.csv",
+    #            "non_OECD_Middle_East.csv",
+    #            "non_OECD_Europe_Eurasia.csv",
+    #            "non_OECD_Asia_Oceania.csv",
+    #            "non_OECD_Americas.csv",
+    #            "non_OECD_Africa.csv",
+    #            "EU_G.csv"]
+
+    l_files = ["EU_G.csv"]
 
     # Objects
     print(f"Processing year      : {year_raw_data}")
