@@ -18,7 +18,7 @@ if __name__ == "__main__":
     print(f"Starting time        : {start_time}")
 
     # Variables
-    year_raw_data = 2023
+    year_raw_data = 2024
     # l_files = ["other_non_OECD_Africa.csv",
     #            "OECD_Europe.csv",
     #            "OECD_Asia_Oceania.csv",
@@ -30,7 +30,14 @@ if __name__ == "__main__":
     #            "non_OECD_Africa.csv",
     #            "EU_G.csv"]
 
-    l_files = ["EU_G.csv"]
+    l_files = ["OECD_Europe.csv",
+               "OECD_Asia_Oceania.csv",
+               "OECD_Americas.csv",
+               "non_OECD_Europe_Eurasia.csv",
+               "non_OECD_Asia_Oceania.csv",
+               "non_OECD_Americas.csv",
+               "non_OECD_Africa.csv",
+               "EU_G.csv"]
 
     # Objects
     print(f"Processing year      : {year_raw_data}")
